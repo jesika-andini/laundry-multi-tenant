@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -23,6 +24,7 @@ class Tenant extends Model
         'phone',
         'address',
         'description',
+        'image_path',
         'status',
 
         // Kolom lama dipertahankan agar kompatibel dengan database versi awal.
@@ -63,6 +65,13 @@ class Tenant extends Model
 
             $tenant->status = $tenant->status ?: 'Pending';
         });
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->image_path
+            ? Storage::disk('public')->url($this->image_path)
+            : null;
     }
 
     public function users(): HasMany

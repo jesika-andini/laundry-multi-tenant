@@ -4,11 +4,12 @@
         $badges = ['Paling Laris', 'Favorit', 'Super Kilat', 'Premium', 'Hemat'];
         $minimumWeight = $this->minimumWeight();
         $subtotal = $this->subtotal();
+        $heroImage = $tenant->imageUrl() ?: 'https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=1800&q=80';
     @endphp
 
     <section class="relative">
         <div class="relative h-[260px] overflow-hidden bg-slate-900 sm:h-[320px]">
-            <img src="https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=1800&q=80" alt="{{ $tenant->name }}" class="h-full w-full object-cover opacity-80">
+            <img src="{{ $heroImage }}" alt="{{ $tenant->name }}" class="h-full w-full object-cover opacity-80">
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent"></div>
             <div class="absolute left-5 top-5 sm:left-8 sm:top-8">
                 <a href="{{ route('customer.services') }}" class="inline-flex items-center gap-2 rounded-lg bg-white/90 px-3 py-2 text-[11px] font-bold text-slate-700 shadow-sm backdrop-blur transition hover:bg-white">
@@ -106,10 +107,16 @@
                     <div class="mt-4 space-y-3">
                         @forelse ($services as $service)
                             @php $selected = $selectedService && $selectedService->id === $service->id; @endphp
-                            <article wire:key="detail-service-{{ $service->id }}" class="rounded-2xl border {{ $selected ? 'border-blue-300 bg-blue-50/30 ring-1 ring-blue-200' : 'border-slate-200 bg-white' }} p-4 shadow-sm transition sm:p-5">
-                                <div class="flex flex-wrap items-start gap-4">
-                                    <div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl {{ $selected ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-600' }}">
-                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></svg>
+                            <article wire:key="detail-service-{{ $service->id }}" class="overflow-hidden rounded-2xl border {{ $selected ? 'border-blue-300 bg-blue-50/30 ring-1 ring-blue-200' : 'border-slate-200 bg-white' }} shadow-sm transition">
+                                <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
+                                    <div class="w-full shrink-0 sm:w-auto">
+                                        @if ($service->image_path)
+                                            <img src="{{ $service->imageUrl() }}" alt="{{ $service->name }}" class="h-44 w-full rounded-xl object-cover sm:h-20 sm:w-20" loading="lazy">
+                                        @else
+                                            <div class="grid h-44 w-full place-items-center rounded-xl sm:h-20 sm:w-20 {{ $selected ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-600' }}">
+                                                <svg class="h-8 w-8 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></svg>
+                                            </div>
+                                        @endif
                                     </div>
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2">
@@ -127,17 +134,17 @@
                                             <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1"><span class="text-emerald-500">✓</span> Seal Kedap Udara</span>
                                         </div>
                                     </div>
-                                    <div class="flex w-full flex-col items-end gap-3 sm:w-auto">
-                                        <p class="text-right">
+                                    <div class="flex w-full flex-row items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:w-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                                        <p class="text-left sm:text-right">
                                             <span class="text-xl font-extrabold tracking-tight text-blue-700">Rp{{ number_format((float) $service->price, 0, ',', '.') }}</span>
                                             <span class="text-[11px] font-semibold text-slate-400">/{{ strtolower($service->unit) === 'kg' ? 'kg' : 'item' }}</span>
                                         </p>
-                                        <button type="button" wire:click="selectService({{ $service->id }})" class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[11px] font-bold transition {{ $selected ? 'bg-blue-700 text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700' }}">
+                                        <button type="button" wire:click="selectService({{ $service->id }})" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-2 text-[11px] font-bold transition {{ $selected ? 'bg-blue-700 text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700' }}">
                                             @if ($selected)
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
-                                                Layanan Terpilih
+                                                Terpilih
                                             @else
-                                                + Pilih Layanan
+                                                + Pilih
                                             @endif
                                         </button>
                                     </div>
@@ -161,17 +168,43 @@
                         </div>
                         <span class="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700">Terverifikasi Lapangan</span>
                     </div>
+                    @php
+                        $facilityCards = collect();
+
+                        if ($tenant->image_path) {
+                            $facilityCards->push([
+                                $tenant->imageUrl(),
+                                'Outlet '.$tenant->name,
+                                'Foto area dan fasilitas laundry mitra.',
+                            ]);
+                        }
+
+                        foreach ($services as $service) {
+                            if ($service->image_path && $facilityCards->count() < 3) {
+                                $facilityCards->push([
+                                    $service->imageUrl(),
+                                    $service->name,
+                                    $service->description ?: 'Layanan unggulan dari '.$tenant->name.'.',
+                                ]);
+                            }
+                        }
+
+                        $facilityCards = $facilityCards
+                            ->concat([
+                                ['https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=600&q=80', 'Mesin Industri LG Commercial', 'Putaran halus, tidak merusak serat baju'],
+                                ['https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=600&q=80', 'Setrika Uap Boiler Gas', 'Anti-gosong dan lipatan tajam presisi'],
+                                ['https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80', 'Parfum Grade-A & Eco Soap', 'Aman untuk kulit sensitif dan bayi'],
+                            ])
+                            ->take(3);
+                    @endphp
+
                     <div class="mt-4 grid gap-3 sm:grid-cols-3">
-                        @foreach ([
-                            ['https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=600&q=80', 'Mesin Industri LG Commercial', 'Putaran halus, tidak merusak serat baju'],
-                            ['https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=600&q=80', 'Setrika Uap Boiler Gas', 'Anti-gosong dan lipatan tajam presisi'],
-                            ['https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80', 'Parfum Grade-A & Eco Soap', 'Aman untuk kulit sensitif dan bayi'],
-                        ] as [$image, $title, $caption])
+                        @foreach ($facilityCards as [$image, $title, $caption])
                             <figure class="overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
-                                <img src="{{ $image }}" alt="{{ $title }}" class="h-32 w-full object-cover" loading="lazy" onerror="this.style.display='none'">
+                                <img src="{{ $image }}" alt="{{ $title }}" class="h-36 w-full object-cover sm:h-32" loading="lazy" onerror="this.style.display='none'">
                                 <figcaption class="p-3">
                                     <p class="text-[11px] font-extrabold text-slate-800">{{ $title }}</p>
-                                    <p class="mt-0.5 text-[10px] leading-4 text-slate-500">{{ $caption }}</p>
+                                    <p class="mt-0.5 line-clamp-2 text-[10px] leading-4 text-slate-500">{{ $caption }}</p>
                                 </figcaption>
                             </figure>
                         @endforeach

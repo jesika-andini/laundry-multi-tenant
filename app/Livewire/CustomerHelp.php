@@ -251,10 +251,6 @@ class CustomerHelp extends Component
         $user = Auth::user();
         $orders = collect();
         $selectedComplaint = null;
-        $activeTickets = 0;
-        $waitingTickets = 0;
-        $resolvedTickets = 0;
-        $resolvedTotal = 0.0;
 
         if ($user && $user->role === 'customer') {
             $orders = Order::query()
@@ -271,16 +267,6 @@ class CustomerHelp extends Component
                 ->withoutGlobalScope('tenant')
                 ->where('customer_id', $user->id);
 
-            $activeTickets = (clone $base)->whereIn('status', ['Menunggu', 'Diproses'])->count();
-            $waitingTickets = (clone $base)->where('status', 'Menunggu')->count();
-            $resolvedTickets = (clone $base)->whereIn('status', ['Selesai', 'Ditutup'])->count();
-
-            $resolvedTotal = (float) (clone $base)
-                ->whereIn('status', ['Selesai', 'Ditutup'])
-                ->with(['order' => fn ($query) => $query->withoutGlobalScope('tenant')])
-                ->get()
-                ->sum(fn (Complaint $complaint) => (float) ($complaint->order?->total_price ?? 0));
-
             $selectedComplaint = $this->selectedComplaintId
                 ? (clone $base)
                     ->with([
@@ -294,10 +280,6 @@ class CustomerHelp extends Component
         return view('livewire.customer-help', [
             'orders' => $orders,
             'selectedComplaint' => $selectedComplaint,
-            'activeTickets' => $activeTickets,
-            'waitingTickets' => $waitingTickets,
-            'resolvedTickets' => $resolvedTickets,
-            'resolvedTotal' => $resolvedTotal,
             'categoryLabels' => self::CATEGORY_LABELS,
             'solutionLabels' => self::SOLUTION_LABELS,
         ]);

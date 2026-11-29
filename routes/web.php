@@ -72,8 +72,4 @@ Route::post('/keluar', [AuthController::class, 'logout'])
     ->name('customer.logout');
 
 // Dashboard mitra dikelola oleh modul Dashboard dengan guard role tenant/tenant_admin.
-
-// Dashboard Admin memakai autentikasi dan role Admin yang sama dengan CRUD tenant.
-Route::get('/admin', function () {
-    return view('portals.admin');
-})->middleware(['auth', 'superadmin'])->name('admin.dashboard');
+// Dashboard super admin dikelola oleh modul Admin.

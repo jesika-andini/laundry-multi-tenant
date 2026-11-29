@@ -59,7 +59,7 @@
                         <tr <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'tenant-complaint-'.e($complaint->id).''; ?>wire:key="tenant-complaint-<?php echo e($complaint->id); ?>" class="align-top transition hover:bg-slate-50/60">
                             <td class="max-w-[320px] px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-slate-900"><?php echo e($complaint->subject); ?></p>
-                                <p class="mt-1 line-clamp-2 text-[9px] leading-4 text-slate-500"><?php echo e($complaint->description); ?></p>
+                                <p class="mt-1 line-clamp-2 text-[9px] leading-4 text-slate-500"><?php echo e($complaint->descriptionWithoutAttachment()); ?></p>
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($complaint->response): ?>
                                     <p class="mt-1 inline-flex rounded bg-blue-50 px-1.5 py-0.5 text-[8px] font-bold text-blue-600">Sudah ditanggapi</p>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -137,7 +137,18 @@
 
                     <div class="rounded-lg border border-slate-200 px-3 py-2">
                         <p class="font-extrabold text-slate-700">Isi komplain</p>
-                        <p class="mt-1 leading-5 text-slate-500"><?php echo e($selectedComplaint->description); ?></p>
+                        <p class="mt-1 leading-5 text-slate-500"><?php echo e($selectedComplaint->descriptionWithoutAttachment()); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedComplaint->attachmentUrl() && ($selectedComplaint->attachmentIsImage() || $selectedComplaint->attachmentIsVideo())): ?>
+                            <div class="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedComplaint->attachmentIsImage()): ?>
+                                    <a href="<?php echo e($selectedComplaint->attachmentUrl()); ?>" target="_blank" rel="noopener" class="block">
+                                        <img src="<?php echo e($selectedComplaint->attachmentUrl()); ?>" alt="Bukti lampiran komplain" class="max-h-64 w-full object-contain" loading="lazy">
+                                    </a>
+                                <?php else: ?>
+                                    <video controls preload="metadata" class="max-h-64 w-full bg-black" src="<?php echo e($selectedComplaint->attachmentUrl()); ?>"></video>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            </div>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
 
                     <div>

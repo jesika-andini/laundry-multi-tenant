@@ -19,7 +19,11 @@ class EnsureSuperAdmin
         // Project ini memakai role "admin" pada modul sebelumnya.
         // "super_admin" tetap didukung agar akun superadmin lama tidak terputus.
         if (!in_array($user->role, ['admin', 'super_admin'], true)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman Admin.');
+            $destination = in_array($user->role, ['tenant', 'tenant_admin'], true)
+                ? route('tenant.dashboard')
+                : route('customer.home');
+
+            return redirect()->to($destination);
         }
 
         return $next($request);

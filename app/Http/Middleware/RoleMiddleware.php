@@ -15,7 +15,13 @@ class RoleMiddleware
         }
 
         if (! in_array($request->user()->role, $roles, true)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            $destination = match ($request->user()->role) {
+                'admin', 'super_admin' => route('admin.dashboard'),
+                'tenant', 'tenant_admin' => route('tenant.dashboard'),
+                default => route('customer.home'),
+            };
+
+            return redirect()->to($destination);
         }
 
         return $next($request);

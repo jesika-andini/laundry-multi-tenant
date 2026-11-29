@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
-use App\Models\Service;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -123,39 +122,6 @@ class TenantDashboard extends Component
             ->whereBetween('updated_at', [$monthStart, $monthEnd])
             ->sum('total_price');
 
-        $serviceRevenue = (float) (clone $base)
-            ->whereBetween('created_at', [$monthStart, $monthEnd])
-            ->sum('total_price');
-
-        $popularRows = (clone $base)
-            ->whereBetween('created_at', [$monthStart, $monthEnd])
-            ->selectRaw('service_id, COUNT(*) as orders_count, COALESCE(SUM(total_price), 0) as revenue')
-            ->groupBy('service_id')
-            ->orderByDesc('revenue')
-            ->take(3)
-            ->get();
-
-        $serviceNames = Service::query()
-            ->withoutGlobalScope('tenant')
-            ->whereIn('id', $popularRows->pluck('service_id')->filter())
-            ->pluck('name', 'id');
-
-        $popularServices = $popularRows
-            ->map(function ($row, int $index) use ($serviceRevenue, $serviceNames): array {
-                $percent = $serviceRevenue > 0 ? (float) round(((float) $row->revenue / $serviceRevenue) * 100, 1) : 0.0;
-
-                return [
-                    'name' => $serviceNames[$row->service_id] ?? 'Layanan Laundry',
-                    'orders' => (int) $row->orders_count,
-                    'revenue' => (float) $row->revenue,
-                    'percent' => $percent,
-                    'color' => ['#2563eb', '#06b6d4', '#8b5cf6'][$index] ?? '#94a3b8',
-                ];
-            })
-            ->all();
-
-        $donutGradient = $this->donutGradient($popularServices);
-
         $orders = (clone $base)
             ->with([
                 'customer',
@@ -186,8 +152,6 @@ class TenantDashboard extends Component
             'completedGrowth' => $completedGrowth,
             'revenueThisMonth' => $revenueThisMonth,
             'netRevenue' => $revenueThisMonth * 0.95,
-            'popularServices' => $popularServices,
-            'donutGradient' => $donutGradient,
             'orders' => $orders,
             'allOrdersCount' => (clone $base)->count(),
             'confirmationOrdersCount' => (clone $base)->where('status', 'Menunggu Konfirmasi')->count(),
@@ -285,31 +249,5 @@ class TenantDashboard extends Component
 
         $this->selectedOrderId = $order->id;
         $this->feedback = 'Status pesanan berhasil diperbarui menjadi '.$nextStatus.'.';
-    }
-
-    /**
-     * @param  array<int, array{percent: float, color: string}>  $popularServices
-     */
-    private function donutGradient(array $popularServices): string
-    {
-        if ($popularServices === []) {
-            return 'conic-gradient(#e2e8f0 0% 100%)';
-        }
-
-        $segments = [];
-        $cursor = 0.0;
-
-        foreach ($popularServices as $service) {
-            $start = $cursor;
-            $end = min(100, $cursor + $service['percent']);
-            $segments[] = $service['color'].' '.$start.'% '.$end.'%';
-            $cursor = $end;
-        }
-
-        if ($cursor < 100) {
-            $segments[] = '#e2e8f0 '.$cursor.'% 100%';
-        }
-
-        return 'conic-gradient('.implode(', ', $segments).')';
     }
 }

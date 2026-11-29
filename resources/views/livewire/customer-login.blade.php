@@ -34,7 +34,16 @@
 
                 <div>
                     <label for="login-password" class="mb-1.5 block text-xs font-bold text-slate-700">Password</label>
-                    <input id="login-password" type="password" wire:model="password" autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-0">
+                    <div class="relative">
+                        <input id="login-password" type="{{ $showPassword ? 'text' : 'password' }}" wire:model="password" autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 pr-12 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-0">
+                        <button type="button" wire:click="togglePasswordVisibility" class="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-blue-600" aria-label="{{ $showPassword ? 'Sembunyikan password' : 'Tampilkan password' }}">
+                            @if ($showPassword)
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.1"/><path d="M6.3 6.3C3.6 8.1 2 12 2 12s3.5 7 10 7a11 11 0 0 0 4.1-.8"/></svg>
+                            @else
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                            @endif
+                        </button>
+                    </div>
                     @error('password') <p class="mt-1 text-[11px] font-semibold text-red-600">{{ $message }}</p> @enderror
                 </div>
 

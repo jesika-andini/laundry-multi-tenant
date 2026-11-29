@@ -32,56 +32,13 @@
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-5">
-        <div class="grid gap-4 py-7 md:grid-cols-3">
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <p class="text-[10px] font-bold text-slate-500">Tiket Aktif Berjalan</p>
-                        <p class="mt-2 text-4xl font-extrabold tracking-tight text-slate-950"><?php echo e($activeTickets); ?></p>
-                    </div>
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3h8v4H8zM4 7h16v14H4z"/><path d="M8 11h8M8 15h5"/></svg>
-                    </span>
-                </div>
-                <p class="mt-3 text-[10px] font-semibold text-blue-600">Sedang dimediasi tim LaundryMap</p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <p class="text-[10px] font-bold text-slate-500">Menunggu Respon Tenant</p>
-                        <p class="mt-2 text-4xl font-extrabold tracking-tight text-rose-600"><?php echo e($waitingTickets); ?></p>
-                    </div>
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-rose-50 text-rose-500">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a3 3 0 0 1 3-3h11a4 4 0 0 1 4 4v8Z"/><path d="M8 9h8M8 13h5"/></svg>
-                    </span>
-                </div>
-                <p class="mt-3 text-[10px] font-semibold text-slate-500"><span class="font-extrabold text-rose-600">SLA Respon:</span> maksimal 24 jam</p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <p class="text-[10px] font-bold text-slate-500">Kasus Terselesaikan</p>
-                        <p class="mt-2 text-4xl font-extrabold tracking-tight text-slate-950"><?php echo e($resolvedTickets); ?></p>
-                    </div>
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
-                    </span>
-                </div>
-                <p class="mt-3 text-[10px] font-semibold text-slate-500">Total solusi: <strong class="text-slate-700">Rp<?php echo e(number_format($resolvedTotal, 0, ',', '.')); ?></strong></p>
-            </div>
-        </div>
-    </section>
-
-    <section class="mx-auto max-w-7xl px-5 pb-10">
+    <section class="mx-auto max-w-7xl px-5 pt-7 pb-10">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($successMessage !== ''): ?>
             <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[11px] font-semibold leading-5 text-emerald-700"><?php echo e($successMessage); ?></div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-        <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.18fr)]">
-            <div id="form-komplain" class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <div class="grid gap-5 xl:grid-cols-2">
+            <div id="form-komplain" class="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-2.5">
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white">
@@ -96,7 +53,7 @@
                 </div>
 
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->guest()): ?>
-                    <div class="mt-5 rounded-xl border border-dashed border-blue-200 bg-blue-50/60 p-6 text-center">
+                    <div class="mt-5 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-blue-200 bg-blue-50/60 p-6 text-center">
                         <span class="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-white text-blue-600 shadow-sm">
                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3.5-6 7-6s7 2 7 6"/></svg>
                         </span>
@@ -108,11 +65,11 @@
 
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->role !== 'customer'): ?>
-                        <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5 text-[11px] leading-5 text-slate-500">
+                        <div class="mt-5 flex flex-1 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-5 text-center text-[11px] leading-5 text-slate-500">
                             Formulir komplain hanya tersedia untuk akun pelanggan. Akun mitra dapat menanggapi tiket melalui dashboard tenant.
                         </div>
                     <?php elseif($orders->isEmpty()): ?>
-                        <div class="mt-5 rounded-xl border border-dashed border-slate-300 p-6 text-center">
+                        <div class="mt-5 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 p-6 text-center">
                             <p class="text-sm font-extrabold text-slate-700">Belum ada pesanan</p>
                             <p class="mt-1 text-[11px] leading-5 text-slate-500">Buat pesanan terlebih dahulu sebelum mengajukan komplain.</p>
                             <a href="<?php echo e(route('customer.services')); ?>" class="mt-4 inline-flex rounded-xl bg-blue-600 px-5 py-2.5 text-[11px] font-extrabold text-white transition hover:bg-blue-700">Cari Laundry</a>
@@ -215,7 +172,7 @@
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
 
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedComplaint): ?>
                     <?php
                         $ticket = $selectedComplaint;
@@ -272,7 +229,21 @@
 
                     <div class="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
                         <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-500">Kendala Dilaporkan:</p>
-                        <p class="mt-2 whitespace-pre-line text-[11px] font-semibold leading-5 text-slate-800"><?php echo e($ticket->description); ?></p>
+                        <p class="mt-2 whitespace-pre-line text-[11px] font-semibold leading-5 text-slate-800"><?php echo e($ticket->descriptionWithoutAttachment()); ?></p>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($ticket->attachmentUrl() && ($ticket->attachmentIsImage() || $ticket->attachmentIsVideo())): ?>
+                            <div class="mt-3">
+                                <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-500">Lampiran Bukti:</p>
+                                <div class="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($ticket->attachmentIsImage()): ?>
+                                        <a href="<?php echo e($ticket->attachmentUrl()); ?>" target="_blank" rel="noopener" class="block">
+                                            <img src="<?php echo e($ticket->attachmentUrl()); ?>" alt="Bukti lampiran komplain" class="max-h-80 w-full object-contain" loading="lazy">
+                                        </a>
+                                    <?php else: ?>
+                                        <video controls preload="metadata" class="max-h-80 w-full bg-black" src="<?php echo e($ticket->attachmentUrl()); ?>"></video>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($requestedSolution !== ''): ?>
                             <p class="mt-2 text-[9px] font-bold text-slate-500">Solusi Diajukan: <span class="text-slate-700"><?php echo e($requestedSolution); ?></span> <span class="mx-1 text-slate-300">•</span> Escrow Ditahan: <span class="text-blue-700">Rp<?php echo e(number_format($escrowAmount, 0, ',', '.')); ?></span></p>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -300,7 +271,7 @@
                         <div class="ml-auto max-w-[92%] rounded-xl rounded-tr-sm bg-blue-700 px-4 py-3 text-white shadow-sm">
                             <p class="text-[8px] font-bold text-blue-100"><?php echo e(auth()->user()?->name ?? 'Pelanggan'); ?> (Pelanggan) • <?php echo e($createdAt?->translatedFormat('d M • H:i')); ?> WIB</p>
                             <p class="mt-1 text-[11px] font-semibold leading-5"><?php echo e($ticket->subject); ?></p>
-                            <p class="mt-1 whitespace-pre-line text-[10px] leading-5 text-blue-50"><?php echo e($ticket->description); ?></p>
+                            <p class="mt-1 whitespace-pre-line text-[10px] leading-5 text-blue-50"><?php echo e($ticket->descriptionWithoutAttachment()); ?></p>
                         </div>
 
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($ticket->response): ?>
@@ -333,7 +304,7 @@
                         <button type="button" wire:click="closeTicket" <?php if($isClosed): echo 'disabled'; endif; ?> class="rounded-lg bg-blue-800 px-3 py-2.5 text-[9px] font-extrabold text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50">Terima Solusi &amp; Tutup Tiket</button>
                     </div>
                 <?php else: ?>
-                    <div class="flex min-h-[420px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-6 text-center">
+                    <div class="flex min-h-[420px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-6 text-center">
                         <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white text-blue-500 shadow-sm">
                             <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a3 3 0 0 1 3-3h11a4 4 0 0 1 4 4v8Z"/><path d="M8 9h8M8 13h5"/></svg>
                         </span>

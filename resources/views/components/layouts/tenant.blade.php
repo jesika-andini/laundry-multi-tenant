@@ -34,8 +34,9 @@
 </head>
 <body class="bg-[#f5f7fb] font-sans text-slate-800 antialiased">
     <div class="min-h-screen lg:flex">
-        <aside class="w-full shrink-0 border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-[268px] lg:border-b-0 lg:border-r">
-            <div class="flex h-full flex-col">
+        <div id="tenant-sidebar-overlay" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-sm lg:hidden" onclick="toggleTenantSidebar(false)"></div>
+        <aside id="tenant-sidebar" class="fixed inset-y-0 left-0 z-50 w-[280px] -translate-x-full overflow-y-auto border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-[268px] lg:translate-x-0">
+            <div class="flex min-h-full flex-col">
                 <div class="flex items-center gap-3 px-5 py-5">
                     <span class="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6.5h.01M11 6.5h.01"/></svg>
@@ -44,6 +45,9 @@
                         <p class="text-base font-extrabold tracking-tight text-slate-950">Laundry<span class="text-blue-600">MAP</span></p>
                         <p class="text-[8px] font-extrabold uppercase tracking-[0.18em] text-slate-400">Multi-Tenant Laundry</p>
                     </div>
+                    <button type="button" onclick="toggleTenantSidebar(false)" class="ml-auto grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-500 lg:hidden" aria-label="Tutup menu">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
                 </div>
 
                 <div class="px-4">
@@ -64,16 +68,11 @@
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                         Ringkasan
                     </a>
-                    <a href="{{ route('tenant.dashboard') }}#kasir" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3"/></svg>
-                        Kasir POS
-                        <span class="ml-auto rounded-full bg-slate-100 px-1.5 py-0.5 text-[7px] font-extrabold uppercase tracking-wide text-slate-400">Segera</span>
+                    <a href="{{ route('tenant.services.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-bold transition {{ request()->routeIs('tenant.services.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.1 1.1 0 0 1 0 1.8Z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>
+                        Layanan
                     </a>
-                    <a href="{{ route('tenant.dashboard') }}#antrean" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m17 15 2 2 3-3"/></svg>
-                        Proses Cuci &amp; Setrika
-                    </a>
-                    <a href="{{ route('tenant.dashboard') }}#pendapatan" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700">
+                    <a href="{{ route('tenant.revenue') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-bold transition {{ request()->routeIs('tenant.revenue*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
                         Laporan Omzet
                     </a>
@@ -84,12 +83,16 @@
                             <span class="ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-amber-400 px-1 text-[9px] font-extrabold text-amber-950">{{ $pendingComplaints }}</span>
                         @endif
                     </a>
+                    <a href="{{ route('tenant.profile.edit') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-bold transition {{ request()->routeIs('tenant.profile.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+                        Profil Outlet
+                    </a>
                 </nav>
 
                 <div class="mt-auto p-4">
                     <div class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-[10px] font-semibold text-slate-600">
                         <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                        Status: Kasir Siap
+                        Status: Operasional Aktif
                     </div>
                     <form method="POST" action="{{ route('customer.logout') }}" class="mt-2">
                         @csrf
@@ -106,6 +109,9 @@
             <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
                 <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleTenantSidebar(true)" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 lg:hidden" aria-label="Buka menu tenant">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        </button>
                         <span class="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.08em] text-blue-700">ID Outlet: {{ $outletCode }}</span>
                         <span class="hidden rounded-full bg-emerald-50 px-2.5 py-1.5 text-[8px] font-extrabold uppercase tracking-wide text-emerald-700 sm:inline">Tenant Aktif</span>
                     </div>
@@ -131,6 +137,7 @@
                                 <svg class="h-3.5 w-3.5 text-slate-400 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                             </summary>
                             <div class="absolute right-0 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10">
+                                <a href="{{ route('tenant.profile.edit') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600">Profil outlet</a>
                                 <a href="{{ route('customer.home') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600">Lihat situs pelanggan</a>
                                 <form method="POST" action="{{ route('customer.logout') }}">
                                     @csrf
@@ -150,5 +157,25 @@
             </main>
         </div>
     </div>
+    <script>
+        function toggleTenantSidebar(open) {
+            const sidebar = document.getElementById('tenant-sidebar');
+            const overlay = document.getElementById('tenant-sidebar-overlay');
+
+            if (!sidebar || !overlay) return;
+
+            const isOpen = typeof open === 'boolean' ? open : sidebar.classList.contains('-translate-x-full');
+
+            sidebar.classList.toggle('-translate-x-full', !isOpen);
+            overlay.classList.toggle('hidden', !isOpen);
+            document.body.classList.toggle('overflow-hidden', isOpen);
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                toggleTenantSidebar(false);
+            }
+        });
+    </script>
 </body>
 </html>

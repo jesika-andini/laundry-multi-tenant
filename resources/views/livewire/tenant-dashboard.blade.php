@@ -84,7 +84,7 @@
         </div>
     </section>
 
-    <section class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <section class="mt-4">
         <div id="antrean" class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -127,50 +127,6 @@
                 <a href="{{ route('tenant.dashboard') }}#pesanan" class="font-extrabold text-blue-600">Lihat pesanan →</a>
             </div>
         </div>
-
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-base font-extrabold tracking-tight text-slate-950">Layanan Terpopuler</h2>
-                    <p class="mt-1 text-[10px] text-slate-500">Porsi kontribusi omzet per paket layanan bulan berjalan.</p>
-                </div>
-                <span class="grid h-7 w-7 place-items-center rounded-full border border-slate-200 text-slate-400">
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
-                </span>
-            </div>
-
-            <div class="mt-4 flex flex-col items-center">
-                <div class="relative grid h-36 w-36 place-items-center rounded-full" style="background: {{ $donutGradient }}">
-                    <div class="grid h-[104px] w-[104px] place-items-center rounded-full bg-white text-center">
-                        <div>
-                            <p class="text-lg font-extrabold leading-none text-slate-950">100%</p>
-                            <p class="mt-1 text-[7px] font-extrabold uppercase tracking-[0.14em] text-slate-400">Produksi</p>
-                        </div>
-                    </div>
-                </div>
-                <p class="mt-2 text-[9px] font-semibold text-slate-400">Total omzet layanan bulan ini: Rp{{ number_format($popularServices ? collect($popularServices)->sum('revenue') : 0, 0, ',', '.') }}</p>
-            </div>
-
-            <div class="mt-4 space-y-2">
-                @forelse ($popularServices as $service)
-                    <div class="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex min-w-0 items-center gap-2">
-                                <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $service['color'] }}"></span>
-                                <p class="truncate text-[10px] font-extrabold text-slate-800">{{ $service['name'] }}</p>
-                            </div>
-                            <p class="shrink-0 text-[10px] font-extrabold text-slate-900">Rp{{ number_format($service['revenue'], 0, ',', '.') }}</p>
-                        </div>
-                        <div class="mt-1.5 flex items-center justify-between gap-2 text-[8px] font-semibold text-slate-400">
-                            <span>{{ $service['orders'] }} pesanan</span>
-                            <span>{{ $service['percent'] }}% porsi</span>
-                        </div>
-                    </div>
-                @empty
-                    <div class="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-[10px] text-slate-400">Belum ada data layanan bulan ini.</div>
-                @endforelse
-            </div>
-        </div>
     </section>
 
     <section id="pesanan" class="mt-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
@@ -191,13 +147,13 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[900px] text-left">
+            <table class="w-full min-w-[560px] text-left md:min-w-[900px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">No. Pesanan</th>
-                        <th class="px-4 py-3">Pelanggan</th>
-                        <th class="px-4 py-3">Layanan</th>
-                        <th class="px-4 py-3">Berat / Qty</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Pelanggan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Layanan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Berat / Qty</th>
                         <th class="px-4 py-3">Total Bayar</th>
                         <th class="px-4 py-3">Status Saat Ini</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
@@ -214,12 +170,13 @@
                             <td class="px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-blue-700">#{{ $order->order_code }}</p>
                                 <p class="mt-0.5 text-[9px] font-medium text-slate-400">{{ $order->created_at?->timezone('Asia/Jakarta')->format('H.i') }} WIB</p>
+                                <p class="mt-1 text-[8px] font-semibold text-slate-500 md:hidden">{{ $order->service?->name ?? 'Layanan' }} &middot; {{ $weight }} {{ $unit }}</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[10px] font-extrabold text-slate-900">{{ $order->customer?->name ?? 'Pelanggan' }}</p>
                                 <p class="mt-0.5 text-[9px] text-slate-400">{{ $customerPhone }}</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <div class="flex items-center gap-2">
                                     <span class="grid h-6 w-6 place-items-center rounded-md bg-blue-50 text-blue-600">
                                         <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
@@ -230,7 +187,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-4 text-[10px] font-bold text-slate-700">{{ $weight }} {{ $unit }}</td>
+                            <td class="hidden px-4 py-4 text-[10px] font-bold text-slate-700 md:table-cell">{{ $weight }} {{ $unit }}</td>
                             <td class="px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-slate-900">Rp{{ number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.') }}</p>
                                 <span class="mt-1 inline-flex rounded px-1.5 py-0.5 text-[8px] font-bold {{ $this->paymentClasses($order->payment_status ?: 'Menunggu Pembayaran') }}">{{ $order->payment_status ?: 'Menunggu Pembayaran' }} • {{ $order->payment_method ?: 'Tunai' }}</span>

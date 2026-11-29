@@ -43,13 +43,13 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] text-left">
+            <table class="w-full min-w-[560px] text-left md:min-w-[860px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">Komplain</th>
-                        <th class="px-4 py-3">Pelanggan</th>
-                        <th class="px-4 py-3">Pesanan</th>
-                        <th class="px-4 py-3">Tanggal</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Pelanggan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Pesanan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Tanggal</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
@@ -59,20 +59,21 @@
                         <tr wire:key="tenant-complaint-{{ $complaint->id }}" class="align-top transition hover:bg-slate-50/60">
                             <td class="max-w-[320px] px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-slate-900">{{ $complaint->subject }}</p>
-                                <p class="mt-1 line-clamp-2 text-[9px] leading-4 text-slate-500">{{ $complaint->description }}</p>
+                                <p class="mt-1 line-clamp-2 text-[9px] leading-4 text-slate-500">{{ $complaint->descriptionWithoutAttachment() }}</p>
                                 @if ($complaint->response)
                                     <p class="mt-1 inline-flex rounded bg-blue-50 px-1.5 py-0.5 text-[8px] font-bold text-blue-600">Sudah ditanggapi</p>
                                 @endif
+                                <p class="mt-1 text-[8px] text-slate-400 md:hidden">{{ $complaint->customer?->name ?? 'Pelanggan' }} &middot; {{ $complaint->created_at?->locale('id')->translatedFormat('d M Y') }}</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[10px] font-extrabold text-slate-800">{{ $complaint->customer?->name ?? 'Pelanggan' }}</p>
                                 <p class="mt-0.5 text-[9px] text-slate-400">{{ $complaint->customer?->email ?? '-' }}</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[10px] font-extrabold text-blue-700">#{{ $complaint->order?->order_code ?? '-' }}</p>
                                 <p class="mt-0.5 text-[9px] text-slate-400">{{ $complaint->order?->status ?? '-' }}</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[9px] font-semibold text-slate-600">{{ $complaint->created_at?->locale('id')->translatedFormat('d M Y') }}</p>
                                 <p class="mt-0.5 text-[9px] text-slate-400">{{ $complaint->created_at?->timezone('Asia/Jakarta')->format('H.i') }} WIB</p>
                             </td>
@@ -137,7 +138,18 @@
 
                     <div class="rounded-lg border border-slate-200 px-3 py-2">
                         <p class="font-extrabold text-slate-700">Isi komplain</p>
-                        <p class="mt-1 leading-5 text-slate-500">{{ $selectedComplaint->description }}</p>
+                        <p class="mt-1 leading-5 text-slate-500">{{ $selectedComplaint->descriptionWithoutAttachment() }}</p>
+                        @if ($selectedComplaint->attachmentUrl() && ($selectedComplaint->attachmentIsImage() || $selectedComplaint->attachmentIsVideo()))
+                            <div class="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                @if ($selectedComplaint->attachmentIsImage())
+                                    <a href="{{ $selectedComplaint->attachmentUrl() }}" target="_blank" rel="noopener" class="block">
+                                        <img src="{{ $selectedComplaint->attachmentUrl() }}" alt="Bukti lampiran komplain" class="max-h-64 w-full object-contain" loading="lazy">
+                                    </a>
+                                @else
+                                    <video controls preload="metadata" class="max-h-64 w-full bg-black" src="{{ $selectedComplaint->attachmentUrl() }}"></video>
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
                     <div>

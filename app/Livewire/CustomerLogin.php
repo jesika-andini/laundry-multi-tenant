@@ -17,6 +17,13 @@ class CustomerLogin extends Component
 
     public bool $remember = false;
 
+    public bool $showPassword = false;
+
+    public function togglePasswordVisibility(): void
+    {
+        $this->showPassword = ! $this->showPassword;
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */

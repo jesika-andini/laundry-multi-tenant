@@ -64,16 +64,11 @@
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                         Ringkasan
                     </a>
-                    <a href="<?php echo e(route('tenant.dashboard')); ?>#kasir" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3"/></svg>
-                        Kasir POS
-                        <span class="ml-auto rounded-full bg-slate-100 px-1.5 py-0.5 text-[7px] font-extrabold uppercase tracking-wide text-slate-400">Segera</span>
+                    <a href="<?php echo e(route('tenant.services.index')); ?>" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-bold transition <?php echo e(request()->routeIs('tenant.services.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700'); ?>">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.1 1.1 0 0 1 0 1.8Z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>
+                        Layanan
                     </a>
-                    <a href="<?php echo e(route('tenant.dashboard')); ?>#antrean" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m17 15 2 2 3-3"/></svg>
-                        Proses Cuci &amp; Setrika
-                    </a>
-                    <a href="<?php echo e(route('tenant.dashboard')); ?>#pendapatan" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-700">
+                    <a href="<?php echo e(route('tenant.revenue')); ?>" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-bold transition <?php echo e(request()->routeIs('tenant.revenue*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700'); ?>">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
                         Laporan Omzet
                     </a>
@@ -89,7 +84,7 @@
                 <div class="mt-auto p-4">
                     <div class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-[10px] font-semibold text-slate-600">
                         <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                        Status: Kasir Siap
+                        Status: Operasional Aktif
                     </div>
                     <form method="POST" action="<?php echo e(route('customer.logout')); ?>" class="mt-2">
                         <?php echo csrf_field(); ?>

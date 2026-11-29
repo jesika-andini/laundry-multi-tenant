@@ -17,7 +17,7 @@ class TenantDetail extends Component
 
     public int $selectedServiceId = 0;
 
-    public float $weight = 2.0;
+    public float $weight = 1.0;
 
     public string $tab = 'tentang';
 
@@ -140,7 +140,7 @@ class TenantDetail extends Component
 
     protected function minimumWeightFor(string $unit): float
     {
-        return strtolower($unit) === 'kg' ? 2.0 : 1.0;
+        return 1.0;
     }
 
     protected function unitLabel(string $unit): string

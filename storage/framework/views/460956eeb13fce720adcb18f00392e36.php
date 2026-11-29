@@ -85,7 +85,7 @@
         </div>
     </section>
 
-    <section class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <section class="mt-4">
         <div id="antrean" class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -126,50 +126,6 @@
             <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[9px] font-semibold text-slate-500">
                 <span>Total antrean aktif: <strong class="text-slate-800"><?php echo e($activeQueue); ?></strong> pesanan</span>
                 <a href="<?php echo e(route('tenant.dashboard')); ?>#pesanan" class="font-extrabold text-blue-600">Lihat pesanan →</a>
-            </div>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-base font-extrabold tracking-tight text-slate-950">Layanan Terpopuler</h2>
-                    <p class="mt-1 text-[10px] text-slate-500">Porsi kontribusi omzet per paket layanan bulan berjalan.</p>
-                </div>
-                <span class="grid h-7 w-7 place-items-center rounded-full border border-slate-200 text-slate-400">
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
-                </span>
-            </div>
-
-            <div class="mt-4 flex flex-col items-center">
-                <div class="relative grid h-36 w-36 place-items-center rounded-full" style="background: <?php echo e($donutGradient); ?>">
-                    <div class="grid h-[104px] w-[104px] place-items-center rounded-full bg-white text-center">
-                        <div>
-                            <p class="text-lg font-extrabold leading-none text-slate-950">100%</p>
-                            <p class="mt-1 text-[7px] font-extrabold uppercase tracking-[0.14em] text-slate-400">Produksi</p>
-                        </div>
-                    </div>
-                </div>
-                <p class="mt-2 text-[9px] font-semibold text-slate-400">Total omzet layanan bulan ini: Rp<?php echo e(number_format($popularServices ? collect($popularServices)->sum('revenue') : 0, 0, ',', '.')); ?></p>
-            </div>
-
-            <div class="mt-4 space-y-2">
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $popularServices; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $service): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                    <div class="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex min-w-0 items-center gap-2">
-                                <span class="h-2 w-2 shrink-0 rounded-full" style="background: <?php echo e($service['color']); ?>"></span>
-                                <p class="truncate text-[10px] font-extrabold text-slate-800"><?php echo e($service['name']); ?></p>
-                            </div>
-                            <p class="shrink-0 text-[10px] font-extrabold text-slate-900">Rp<?php echo e(number_format($service['revenue'], 0, ',', '.')); ?></p>
-                        </div>
-                        <div class="mt-1.5 flex items-center justify-between gap-2 text-[8px] font-semibold text-slate-400">
-                            <span><?php echo e($service['orders']); ?> pesanan</span>
-                            <span><?php echo e($service['percent']); ?>% porsi</span>
-                        </div>
-                    </div>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-                    <div class="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-[10px] text-slate-400">Belum ada data layanan bulan ini.</div>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>
     </section>

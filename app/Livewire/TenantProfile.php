@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Tenant;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+#[Layout('components.layouts.tenant')]
+#[Title('Profil Outlet — LaundryMap')]
+class TenantProfile extends Component
+{
+    use WithFileUploads;
+
+    public string $name = '';
+
+    public string $owner = '';
+
+    public string $email = '';
+
+    public string $phone = '';
+
+    public string $address = '';
+
+    public string $description = '';
+
+    public $image = null;
+
+    public ?string $existingImagePath = null;
+
+    public bool $removeImage = false;
+
+    public string $feedback = '';
+
+    public function mount(): void
+    {
+        $tenant = $this->tenant();
+
+        $this->name = (string) $tenant->name;
+        $this->owner = (string) ($tenant->owner ?? '');
+        $this->email = (string) ($tenant->email ?? '');
+        $this->phone = (string) ($tenant->phone ?? '');
+        $this->address = (string) ($tenant->address ?? '');
+        $this->description = (string) ($tenant->description ?? '');
+        $this->existingImagePath = $tenant->image_path;
+    }
+
+    public function save(): void
+    {
+        $tenant = $this->tenant();
+
+        $data = $this->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'owner' => ['nullable', 'string', 'max:100'],
+            'email' => [
+                'nullable',
+                'email',
+                'max:100',
+                Rule::unique('tenants', 'email')->ignore($tenant->id),
+            ],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'address' => ['required', 'string', 'max:1000'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'image', 'max:4096'],
+        ], [
+            'name.required' => 'Nama outlet wajib diisi.',
+            'address.required' => 'Lokasi atau alamat outlet wajib diisi.',
+            'email.unique' => 'Email ini sudah digunakan outlet lain.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.max' => 'Ukuran foto maksimal 4 MB.',
+        ]);
+
+        $data['email'] = $data['email'] ?: null;
+        $data['phone'] = $data['phone'] ?: null;
+        $data['owner'] = $data['owner'] ?: null;
+        $data['description'] = $data['description'] ?: null;
+
+        $imagePath = $this->existingImagePath;
+
+        if ($this->removeImage && $imagePath) {
+            Storage::disk('public')->delete($imagePath);
+            $imagePath = null;
+        }
+
+        if ($this->image) {
+            if ($imagePath) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            $imagePath = $this->image->store('tenant-images', 'public');
+        }
+
+        $data['image_path'] = $imagePath;
+
+        $tenant->update($data);
+
+        $this->existingImagePath = $imagePath;
+        $this->image = null;
+        $this->removeImage = false;
+        $this->feedback = 'Profil outlet berhasil diperbarui.';
+    }
+
+    public function render()
+    {
+        return view('livewire.tenant-profile', [
+            'tenant' => $this->tenant(),
+        ]);
+    }
+
+    private function tenant(): Tenant
+    {
+        $user = Auth::user();
+
+        abort_unless($user && in_array($user->role, ['tenant', 'tenant_admin'], true), 403);
+        abort_unless($user->tenant_id !== null, 403, 'Akun ini belum terhubung ke tenant.');
+
+        $tenant = $user->tenant;
+
+        abort_unless($tenant && $tenant->status === 'Aktif', 403, 'Tenant tidak aktif.');
+
+        return $tenant;
+    }
+}
