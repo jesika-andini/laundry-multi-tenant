@@ -15,7 +15,7 @@
     
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-bold">
+            <h1 class="text-2xl font-bold sm:text-3xl">
                 Akun Admin Laundry
             </h1>
 
@@ -81,7 +81,7 @@
     </div>
 
     
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
 
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-lg font-semibold">
@@ -96,14 +96,14 @@
 
         <div class="overflow-x-auto">
 
-            <table class="w-full min-w-[900px] border-collapse text-left text-sm">
+            <table class="w-full min-w-[360px] border-collapse text-left text-sm sm:min-w-[900px]">
 
                 <thead class="bg-slate-50 text-slate-600">
                     <tr>
-                        <th class="px-4 py-3">No</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">No</th>
                         <th class="px-4 py-3">Nama Admin</th>
-                        <th class="px-4 py-3">Kontak</th>
-                        <th class="px-4 py-3">Tenant Laundry</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Kontak</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Tenant Laundry</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3">Aksi</th>
                     </tr>
@@ -116,7 +116,7 @@
                         <tr class="hover:bg-slate-50">
 
                             
-                            <td class="px-4 py-4 text-slate-500">
+                            <td class="hidden px-4 py-4 text-slate-500 sm:table-cell">
                                 <?php echo e($users->firstItem() + $loop->index); ?>
 
                             </td>
@@ -132,10 +132,16 @@
                                     ID: <?php echo e($user->id); ?>
 
                                 </div>
+
+                                <div class="mt-1 text-xs leading-5 text-slate-500 md:hidden">
+                                    <?php echo e($user->email); ?><br>
+                                    <?php echo e($user->tenant?->name ?? 'Belum terhubung'); ?>
+
+                                </div>
                             </td>
 
                             
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <div><?php echo e($user->email); ?></div>
 
                                 <div class="mt-1 text-xs text-slate-500">
@@ -145,7 +151,7 @@
                             </td>
 
                             
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($user->tenant): ?>
                                     <div class="font-medium text-slate-800">
                                         <?php echo e($user->tenant->name); ?>

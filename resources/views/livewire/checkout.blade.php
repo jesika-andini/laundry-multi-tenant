@@ -63,11 +63,11 @@
 
         <div class="border-b border-blue-100 bg-[#eef4ff]">
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-                <div class="flex items-center gap-3">
-                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-white">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-600 text-white">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/></svg>
                     </span>
-                    <div>
+                    <div class="min-w-0">
                         <p class="text-xs font-semibold text-slate-500">Anda sedang memesan di: <span class="text-sm font-extrabold text-slate-900">{{ $tenant->name }}</span> <span class="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-extrabold text-blue-700">Buka • Siap Proses</span></p>
                         <p class="mt-0.5 flex items-center gap-1 text-[10px] text-slate-500">
                             <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>

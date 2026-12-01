@@ -81,7 +81,7 @@
 
     <section class="mx-auto max-w-7xl px-5 pb-16 pt-6">
         <div class="grid gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
-            <aside class="space-y-5">
+            <aside class="order-2 space-y-5 lg:order-1">
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
@@ -200,7 +200,7 @@
                 </div>
             </aside>
 
-            <div class="min-w-0">
+            <div class="order-1 min-w-0 lg:order-2">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">Filter Aktif:</span>
@@ -249,7 +249,7 @@
                         <article <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'tenant-'.e($tenant->id).''; ?>wire:key="tenant-<?php echo e($tenant->id); ?>" class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:border-blue-200 hover:shadow-lg hover:shadow-blue-950/5">
                             <div class="flex flex-col sm:flex-row">
                                 <div class="relative h-48 shrink-0 overflow-hidden bg-gradient-to-br from-blue-700 via-blue-500 to-cyan-400 sm:h-auto sm:w-56">
-                                    <img src="<?php echo e($photo); ?>" alt="<?php echo e($tenant->name); ?>" class="h-full w-full object-cover" loading="lazy" onerror="this.style.display='none'">
+                                    <img src="<?php echo e($tenant->imageUrl() ?: $photo); ?>" alt="<?php echo e($tenant->name); ?>" class="h-full w-full object-cover" loading="lazy" onerror="this.style.display='none'">
                                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
                                     <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-slate-950/70 px-2 py-1 text-[9px] font-bold text-white backdrop-blur">
                                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>

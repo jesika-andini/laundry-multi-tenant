@@ -137,11 +137,11 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[760px] text-left">
+            <table class="w-full min-w-0 text-left sm:min-w-[760px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">Layanan</th>
-                        <th class="px-4 py-3">Pesanan Selesai</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">Pesanan Selesai</th>
                         <th class="px-4 py-3">Omzet</th>
                         <th class="px-4 py-3">Kontribusi</th>
                     </tr>
@@ -154,14 +154,17 @@
                                     <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
                                     </span>
-                                    <p class="text-[10px] font-extrabold text-slate-900">{{ $service['name'] }}</p>
+                                    <div class="min-w-0">
+                                        <p class="text-[10px] font-extrabold text-slate-900">{{ $service['name'] }}</p>
+                                        <p class="mt-0.5 text-[8px] font-semibold text-slate-400 sm:hidden">{{ $service['orders'] }} pesanan selesai</p>
+                                    </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-4 text-[10px] font-bold text-slate-700">{{ $service['orders'] }}</td>
+                            <td class="hidden px-4 py-4 text-[10px] font-bold text-slate-700 sm:table-cell">{{ $service['orders'] }}</td>
                             <td class="px-4 py-4 text-[10px] font-extrabold text-slate-900">Rp{{ number_format($service['revenue'], 0, ',', '.') }}</td>
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-2">
-                                    <div class="h-1.5 w-28 overflow-hidden rounded-full bg-slate-200">
+                                    <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 sm:w-28">
                                         <div class="h-full rounded-full bg-blue-500" style="width: {{ min(100, max(2, (int) round($service['percent']))) }}%"></div>
                                     </div>
                                     <span class="text-[9px] font-bold text-slate-500">{{ number_format($service['percent'], 1, ',', '.') }}%</span>
@@ -194,15 +197,15 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] text-left">
+            <table class="w-full min-w-0 text-left sm:min-w-[860px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">Pesanan</th>
-                        <th class="px-4 py-3">Pelanggan</th>
-                        <th class="px-4 py-3">Layanan</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">Pelanggan</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">Layanan</th>
                         <th class="px-4 py-3">Selesai</th>
                         <th class="px-4 py-3">Total</th>
-                        <th class="px-4 py-3">Pembayaran</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">Pembayaran</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -210,12 +213,13 @@
                         <tr wire:key="tenant-revenue-order-{{ $transaction->id }}" class="transition hover:bg-slate-50/60">
                             <td class="px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-blue-700">#{{ $transaction->order_code }}</p>
+                                <p class="mt-0.5 text-[8px] font-semibold text-slate-400 sm:hidden">{{ $transaction->customer?->name ?? 'Pelanggan' }} &middot; {{ $transaction->service?->name ?? 'Layanan' }}</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 sm:table-cell">
                                 <p class="text-[10px] font-extrabold text-slate-900">{{ $transaction->customer?->name ?? 'Pelanggan' }}</p>
                                 <p class="mt-0.5 text-[9px] text-slate-400">{{ $transaction->customer?->phone ?? '-' }}</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 sm:table-cell">
                                 <p class="text-[10px] font-bold text-slate-800">{{ $transaction->service?->name ?? 'Layanan' }}</p>
                                 <p class="mt-0.5 text-[8px] text-slate-400">{{ $transaction->service?->estimated_duration ?? 2 }} hari</p>
                             </td>
@@ -223,8 +227,11 @@
                                 <p class="text-[9px] font-semibold text-slate-600">{{ $transaction->updated_at?->locale('id')->translatedFormat('d M Y') }}</p>
                                 <p class="mt-0.5 text-[9px] text-slate-400">{{ $transaction->updated_at?->timezone('Asia/Jakarta')->format('H.i') }} WIB</p>
                             </td>
-                            <td class="px-4 py-4 text-[10px] font-extrabold text-slate-900">Rp{{ number_format((float) ($transaction->total_price ?? $transaction->total ?? 0), 0, ',', '.') }}</td>
-                            <td class="px-4 py-4">
+                            <td class="px-4 py-4 text-[10px] font-extrabold text-slate-900">
+                                Rp{{ number_format((float) ($transaction->total_price ?? $transaction->total ?? 0), 0, ',', '.') }}
+                                <p class="mt-0.5 text-[8px] font-semibold text-emerald-600 sm:hidden">{{ $transaction->payment_status ?: 'Lunas' }}</p>
+                            </td>
+                            <td class="hidden px-4 py-4 sm:table-cell">
                                 <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[8px] font-extrabold text-emerald-700">{{ $transaction->payment_status ?: 'Lunas' }}</span>
                                 <p class="mt-1 text-[8px] font-semibold text-slate-400">{{ $transaction->payment_method ?: 'Tunai' }}</p>
                             </td>

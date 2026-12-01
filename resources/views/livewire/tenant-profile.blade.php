@@ -15,6 +15,10 @@
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700">{{ $feedback }}</div>
     @endif
 
+    @if ($errors->any())
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">{{ $errors->first() }}</div>
+    @endif
+
     <form wire:submit="save" class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section class="order-2 space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5 xl:order-1">
             <div class="grid gap-4 sm:grid-cols-2">

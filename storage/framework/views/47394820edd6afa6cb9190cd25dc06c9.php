@@ -46,6 +46,11 @@
             .summary { width: 100%; }
             .head { flex-direction: column; }
             .right { text-align: left; }
+            th, td { font-size: 10px; }
+            th { padding-bottom: 8px; }
+            td { padding: 10px 0; }
+            .item-name, .item-sub { word-break: break-word; }
+            .summary .total span:last-child { font-size: 18px; }
         }
         @media print {
             body { background: #fff; }

@@ -19,6 +19,8 @@
             },
         };
     </script>
+    <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
+
 </head>
 <body class="bg-[#f6f8fc] font-sans text-slate-900 antialiased">
     <?php
@@ -239,6 +241,8 @@
             mobileMenu?.classList.toggle('hidden');
         });
     </script>
+    <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
+
 </body>
 </html>
 <?php /**PATH D:\laragon\www\Laundry-Multitenant-terintegrasi\Laundry-Multitenant\resources\views\components\layouts\customer.blade.php ENDPATH**/ ?>

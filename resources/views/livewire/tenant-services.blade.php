@@ -33,7 +33,7 @@
                 <p class="mt-0.5 text-[10px] text-slate-500">Layanan aktif otomatis tampil di halaman pelanggan.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari layanan..." class="w-48 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
+                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari layanan..." class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 sm:w-48">
                 <select wire:model.live="statusFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 outline-none focus:border-blue-400">
                     <option value="semua">Semua Status</option>
                     <option value="Aktif">Aktif</option>
@@ -43,13 +43,13 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[680px] text-left md:min-w-[860px]">
+            <table class="w-full min-w-[480px] text-left sm:min-w-[680px] md:min-w-[860px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">Layanan</th>
                         <th class="px-4 py-3">Harga</th>
                         <th class="hidden px-4 py-3 md:table-cell">Estimasi</th>
-                        <th class="px-4 py-3">Status</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Status</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -67,7 +67,7 @@
                                     @endif
                                     <div class="min-w-0">
                                         <p class="text-[10px] font-extrabold text-slate-900">{{ $service->name }}</p>
-                                        <p class="mt-0.5 max-w-[320px] text-[9px] leading-4 text-slate-400">{{ $service->description ?: 'Belum ada deskripsi layanan.' }}</p>
+                                        <p class="mt-0.5 max-w-[220px] text-[9px] leading-4 text-slate-400 sm:max-w-[320px]">{{ $service->description ?: 'Belum ada deskripsi layanan.' }}</p>
                                         <p class="mt-1 text-[8px] font-bold text-slate-500 md:hidden">{{ (int) ($service->estimated_duration ?? 2) }} hari &middot; <span class="{{ $this->statusClasses($service->status) }} rounded-full px-1.5 py-0.5">{{ $service->status ?: 'Nonaktif' }}</span></p>
                                     </div>
                                 </div>
@@ -80,7 +80,7 @@
                                 <p class="text-[10px] font-bold text-slate-700">{{ (int) ($service->estimated_duration ?? 2) }} hari</p>
                                 <p class="mt-0.5 text-[8px] font-semibold text-slate-400">waktu pengerjaan</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <span class="inline-flex rounded-full px-2.5 py-1 text-[8px] font-extrabold {{ $this->statusClasses($service->status) }}">{{ $service->status ?: 'Nonaktif' }}</span>
                             </td>
                             <td class="px-4 py-4 text-right">
@@ -127,6 +127,10 @@
                 </div>
 
                 <div class="space-y-4 p-5">
+                    @if ($errors->any())
+                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[10px] font-semibold text-rose-700">{{ $errors->first() }}</div>
+                    @endif
+
                     <div>
                         <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Nama Layanan</label>
                         <input type="text" wire:model="name" maxlength="100" placeholder="Contoh: Cuci Setrika Express" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">

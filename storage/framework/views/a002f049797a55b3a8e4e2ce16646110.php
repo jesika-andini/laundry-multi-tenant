@@ -172,7 +172,7 @@
 
             <div class="relative mx-auto max-w-7xl px-5 pb-28 pt-14 lg:pt-20">
                 <div class="grid items-center gap-12 lg:grid-cols-[1.04fr_0.96fr]">
-                    <div>
+                    <div class="order-2 lg:order-1">
                         <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 shadow-sm">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/>
@@ -221,11 +221,11 @@
                         </div>
                     </div>
 
-                    <div class="relative mx-auto w-full max-w-md lg:ml-auto">
+                    <div class="relative order-1 mx-auto w-full max-w-md lg:order-2 lg:ml-auto">
                         <div class="absolute -right-3 -top-3 h-24 w-24 rounded-full bg-blue-300/30 blur-2xl"></div>
                         <article class="relative overflow-hidden rounded-[28px] border-[5px] border-white bg-white shadow-2xl shadow-blue-950/15">
                             <div class="relative h-72 overflow-hidden bg-gradient-to-br from-blue-900 via-blue-700 to-cyan-500">
-                                <img src="<?php echo e($laundryPhotos[0]); ?>" alt="Laundry unggulan" class="absolute inset-0 h-full w-full object-cover opacity-90" loading="eager" onerror="this.style.display='none'">
+                                <img src="<?php echo e($featuredTenant?->imageUrl() ?: $laundryPhotos[0]); ?>" alt="Laundry unggulan" class="absolute inset-0 h-full w-full object-cover opacity-90" loading="eager" onerror="this.style.display='none'">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-slate-950/5"></div>
                                 <div class="absolute left-4 right-4 top-4 flex items-center justify-between">
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-slate-700 shadow-sm backdrop-blur">
@@ -385,7 +385,7 @@ unset($__split);
                         ?>
                         <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/10">
                             <div class="relative h-44 shrink-0 overflow-hidden bg-gradient-to-br from-blue-700 via-blue-500 to-cyan-400">
-                                <img src="<?php echo e($photo); ?>" alt="<?php echo e($tenant->name); ?>" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.style.display='none'">
+                                <img src="<?php echo e($tenant->imageUrl() ?: $photo); ?>" alt="<?php echo e($tenant->name); ?>" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onerror="this.style.display='none'">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/5 to-transparent"></div>
                                 <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-slate-700 shadow-sm">
                                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>

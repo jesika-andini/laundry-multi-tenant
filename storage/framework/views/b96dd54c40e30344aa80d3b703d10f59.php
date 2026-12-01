@@ -148,13 +148,13 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[900px] text-left">
+            <table class="w-full min-w-[480px] text-left sm:min-w-[720px] md:min-w-[900px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">No. Pesanan</th>
-                        <th class="px-4 py-3">Pelanggan</th>
-                        <th class="px-4 py-3">Layanan</th>
-                        <th class="px-4 py-3">Berat / Qty</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Pelanggan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Layanan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Berat / Qty</th>
                         <th class="px-4 py-3">Total Bayar</th>
                         <th class="px-4 py-3">Status Saat Ini</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
@@ -171,12 +171,13 @@
                             <td class="px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-blue-700">#<?php echo e($order->order_code); ?></p>
                                 <p class="mt-0.5 text-[9px] font-medium text-slate-400"><?php echo e($order->created_at?->timezone('Asia/Jakarta')->format('H.i')); ?> WIB</p>
+                                <p class="mt-1 text-[8px] font-semibold text-slate-500 md:hidden"><?php echo e($order->service?->name ?? 'Layanan'); ?> &middot; <?php echo e($weight); ?> <?php echo e($unit); ?></p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[10px] font-extrabold text-slate-900"><?php echo e($order->customer?->name ?? 'Pelanggan'); ?></p>
                                 <p class="mt-0.5 text-[9px] text-slate-400"><?php echo e($customerPhone); ?></p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <div class="flex items-center gap-2">
                                     <span class="grid h-6 w-6 place-items-center rounded-md bg-blue-50 text-blue-600">
                                         <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
@@ -187,7 +188,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-4 text-[10px] font-bold text-slate-700"><?php echo e($weight); ?> <?php echo e($unit); ?></td>
+                            <td class="hidden px-4 py-4 text-[10px] font-bold text-slate-700 md:table-cell"><?php echo e($weight); ?> <?php echo e($unit); ?></td>
                             <td class="px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-slate-900">Rp<?php echo e(number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.')); ?></p>
                                 <span class="mt-1 inline-flex rounded px-1.5 py-0.5 text-[8px] font-bold <?php echo e($this->paymentClasses($order->payment_status ?: 'Menunggu Pembayaran')); ?>"><?php echo e($order->payment_status ?: 'Menunggu Pembayaran'); ?> • <?php echo e($order->payment_method ?: 'Tunai'); ?></span>

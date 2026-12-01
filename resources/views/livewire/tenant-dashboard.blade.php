@@ -147,7 +147,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[560px] text-left md:min-w-[900px]">
+            <table class="w-full min-w-[480px] text-left sm:min-w-[720px] md:min-w-[900px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">No. Pesanan</th>

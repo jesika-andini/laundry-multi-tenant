@@ -105,14 +105,14 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[800px] text-left">
+            <table class="w-full min-w-0 text-left sm:min-w-[800px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">Tenant</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Pesanan Selesai</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">Status</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">Pesanan Selesai</th>
                         <th class="px-4 py-3">Omzet</th>
-                        <th class="px-4 py-3">Kontribusi</th>
+                        <th class="hidden px-4 py-3 sm:table-cell">Kontribusi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -130,20 +130,21 @@
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-2.5">
                                     <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-teal-50 text-[10px] font-extrabold text-teal-700">{{ mb_substr($tenant->name, 0, 1) }}</span>
-                                    <div>
+                                    <div class="min-w-0">
                                         <p class="text-[10px] font-extrabold text-slate-900">{{ $tenant->name }}</p>
                                         <p class="mt-0.5 text-[8px] text-slate-400">ID {{ $tenant->id }}</p>
+                                        <p class="mt-0.5 text-[8px] font-semibold text-slate-400 sm:hidden">{{ $tenant->status ?: 'Pending' }} &middot; {{ $tenant->monthly_completed_orders }} pesanan</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 sm:table-cell">
                                 <span class="inline-flex rounded-full px-2.5 py-1 text-[8px] font-extrabold {{ $statusClasses }}">{{ $tenant->status ?: 'Pending' }}</span>
                             </td>
-                            <td class="px-4 py-4 text-[10px] font-bold text-slate-700">{{ $tenant->monthly_completed_orders }}</td>
+                            <td class="hidden px-4 py-4 text-[10px] font-bold text-slate-700 sm:table-cell">{{ $tenant->monthly_completed_orders }}</td>
                             <td class="px-4 py-4 text-[10px] font-extrabold text-slate-900">Rp{{ number_format($revenue, 0, ',', '.') }}</td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 sm:table-cell">
                                 <div class="flex items-center gap-2">
-                                    <div class="h-1.5 w-28 overflow-hidden rounded-full bg-slate-200">
+                                    <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 sm:w-28">
                                         <div class="h-full rounded-full bg-teal-500" style="width: {{ min(100, (int) round(($revenue / $maxTenantRevenue) * 100)) }}%"></div>
                                     </div>
                                     <span class="text-[9px] font-bold text-slate-500">{{ number_format($contribution, 1, ',', '.') }}%</span>

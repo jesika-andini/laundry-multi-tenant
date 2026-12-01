@@ -19,6 +19,7 @@
             },
         };
     </script>
+    @livewireStyles
 </head>
 <body class="bg-[#f6f8fc] font-sans text-slate-900 antialiased">
     @php
@@ -235,5 +236,6 @@
             mobileMenu?.classList.toggle('hidden');
         });
     </script>
+    @livewireScripts
 </body>
 </html>

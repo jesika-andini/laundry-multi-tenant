@@ -43,13 +43,13 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] text-left">
+            <table class="w-full min-w-[480px] text-left sm:min-w-[680px] md:min-w-[860px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">Komplain</th>
-                        <th class="px-4 py-3">Pelanggan</th>
-                        <th class="px-4 py-3">Pesanan</th>
-                        <th class="px-4 py-3">Tanggal</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Pelanggan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Pesanan</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Tanggal</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
@@ -63,16 +63,17 @@
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($complaint->response): ?>
                                     <p class="mt-1 inline-flex rounded bg-blue-50 px-1.5 py-0.5 text-[8px] font-bold text-blue-600">Sudah ditanggapi</p>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <p class="mt-1 text-[8px] text-slate-400 md:hidden"><?php echo e($complaint->customer?->name ?? 'Pelanggan'); ?> &middot; <?php echo e($complaint->created_at?->locale('id')->translatedFormat('d M Y')); ?></p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[10px] font-extrabold text-slate-800"><?php echo e($complaint->customer?->name ?? 'Pelanggan'); ?></p>
                                 <p class="mt-0.5 text-[9px] text-slate-400"><?php echo e($complaint->customer?->email ?? '-'); ?></p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[10px] font-extrabold text-blue-700">#<?php echo e($complaint->order?->order_code ?? '-'); ?></p>
                                 <p class="mt-0.5 text-[9px] text-slate-400"><?php echo e($complaint->order?->status ?? '-'); ?></p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[9px] font-semibold text-slate-600"><?php echo e($complaint->created_at?->locale('id')->translatedFormat('d M Y')); ?></p>
                                 <p class="mt-0.5 text-[9px] text-slate-400"><?php echo e($complaint->created_at?->timezone('Asia/Jakarta')->format('H.i')); ?> WIB</p>
                             </td>

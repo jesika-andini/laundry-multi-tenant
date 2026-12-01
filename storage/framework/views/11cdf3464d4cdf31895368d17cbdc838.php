@@ -34,8 +34,9 @@
 </head>
 <body class="bg-[#f5f7fb] font-sans text-slate-800 antialiased">
     <div class="min-h-screen lg:flex">
-        <aside class="w-full shrink-0 border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-[272px] lg:border-b-0 lg:border-r">
-            <div class="flex h-full flex-col">
+        <div id="admin-sidebar-overlay" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-sm lg:hidden" onclick="toggleAdminSidebar(false)"></div>
+        <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-[284px] -translate-x-full overflow-y-auto border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-[272px] lg:translate-x-0">
+            <div class="flex min-h-full flex-col">
                 <div class="flex items-center gap-3 px-5 py-5">
                     <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white shadow-lg shadow-teal-600/20">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -44,6 +45,9 @@
                         <p class="text-base font-extrabold tracking-tight text-slate-950">Laundry<span class="text-teal-600">MAP</span></p>
                         <p class="text-[8px] font-extrabold uppercase tracking-[0.18em] text-slate-400">Super Admin Panel</p>
                     </div>
+                    <button type="button" onclick="toggleAdminSidebar(false)" class="ml-auto grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-500 lg:hidden" aria-label="Tutup menu">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
                 </div>
 
                 <div class="px-4">
@@ -102,9 +106,14 @@
         <div class="min-w-0 flex-1">
             <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
                 <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-                    <div>
-                        <p class="text-[8px] font-extrabold uppercase tracking-[0.16em] text-teal-600">Panel Super Admin</p>
-                        <p class="mt-0.5 text-[11px] font-bold text-slate-600"><?php echo e(now()->locale('id')->translatedFormat('l, d F Y')); ?></p>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleAdminSidebar(true)" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 lg:hidden" aria-label="Buka menu admin">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        </button>
+                        <div>
+                            <p class="text-[8px] font-extrabold uppercase tracking-[0.16em] text-teal-600">Panel Super Admin</p>
+                            <p class="mt-0.5 text-[11px] font-bold text-slate-600"><?php echo e(now()->locale('id')->translatedFormat('l, d F Y')); ?></p>
+                        </div>
                     </div>
 
                     <div class="flex items-center gap-2 sm:gap-3">
@@ -144,6 +153,26 @@
             </main>
         </div>
     </div>
+    <script>
+        function toggleAdminSidebar(open) {
+            const sidebar = document.getElementById('admin-sidebar');
+            const overlay = document.getElementById('admin-sidebar-overlay');
+
+            if (!sidebar || !overlay) return;
+
+            const isOpen = typeof open === 'boolean' ? open : sidebar.classList.contains('-translate-x-full');
+
+            sidebar.classList.toggle('-translate-x-full', !isOpen);
+            overlay.classList.toggle('hidden', !isOpen);
+            document.body.classList.toggle('overflow-hidden', isOpen);
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                toggleAdminSidebar(false);
+            }
+        });
+    </script>
     <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
 
 </body>

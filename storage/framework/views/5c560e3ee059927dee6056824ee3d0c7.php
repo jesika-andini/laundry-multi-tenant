@@ -12,7 +12,7 @@
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700"><?php echo e($feedback); ?></div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = [
             ['Total Layanan', $totalServices, 'bg-slate-50 text-slate-700', 'border-slate-200'],
             ['Aktif', $activeServices, 'bg-emerald-50 text-emerald-700', 'border-emerald-100'],
@@ -33,7 +33,7 @@
                 <p class="mt-0.5 text-[10px] text-slate-500">Layanan aktif otomatis tampil di halaman pelanggan.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari layanan..." class="w-48 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
+                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari layanan..." class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 sm:w-48">
                 <select wire:model.live="statusFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 outline-none focus:border-blue-400">
                     <option value="semua">Semua Status</option>
                     <option value="Aktif">Aktif</option>
@@ -43,13 +43,13 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] text-left">
+            <table class="w-full min-w-[480px] text-left sm:min-w-[680px] md:min-w-[860px]">
                 <thead>
                     <tr class="bg-slate-50/80 text-[8px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
                         <th class="px-4 py-3">Layanan</th>
                         <th class="px-4 py-3">Harga</th>
-                        <th class="px-4 py-3">Estimasi</th>
-                        <th class="px-4 py-3">Status</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Estimasi</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Status</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -58,12 +58,17 @@
                         <tr <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'tenant-service-'.e($service->id).''; ?>wire:key="tenant-service-<?php echo e($service->id); ?>" class="align-top transition hover:bg-slate-50/60">
                             <td class="px-4 py-4">
                                 <div class="flex items-start gap-2.5">
-                                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
-                                    </span>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($service->image_path): ?>
+                                        <img src="<?php echo e($service->imageUrl()); ?>" alt="<?php echo e($service->name); ?>" class="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" loading="lazy">
+                                    <?php else: ?>
+                                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+                                        </span>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     <div class="min-w-0">
                                         <p class="text-[10px] font-extrabold text-slate-900"><?php echo e($service->name); ?></p>
-                                        <p class="mt-0.5 max-w-[320px] text-[9px] leading-4 text-slate-400"><?php echo e($service->description ?: 'Belum ada deskripsi layanan.'); ?></p>
+                                        <p class="mt-0.5 max-w-[220px] text-[9px] leading-4 text-slate-400 sm:max-w-[320px]"><?php echo e($service->description ?: 'Belum ada deskripsi layanan.'); ?></p>
+                                        <p class="mt-1 text-[8px] font-bold text-slate-500 md:hidden"><?php echo e((int) ($service->estimated_duration ?? 2)); ?> hari &middot; <span class="<?php echo e($this->statusClasses($service->status)); ?> rounded-full px-1.5 py-0.5"><?php echo e($service->status ?: 'Nonaktif'); ?></span></p>
                                     </div>
                                 </div>
                             </td>
@@ -71,11 +76,11 @@
                                 <p class="text-[10px] font-extrabold text-slate-900">Rp<?php echo e(number_format((float) $service->price, 0, ',', '.')); ?></p>
                                 <p class="mt-0.5 text-[8px] font-semibold text-slate-400">per <?php echo e($this->unitLabel($service->unit)); ?></p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <p class="text-[10px] font-bold text-slate-700"><?php echo e((int) ($service->estimated_duration ?? 2)); ?> hari</p>
                                 <p class="mt-0.5 text-[8px] font-semibold text-slate-400">waktu pengerjaan</p>
                             </td>
-                            <td class="px-4 py-4">
+                            <td class="hidden px-4 py-4 md:table-cell">
                                 <span class="inline-flex rounded-full px-2.5 py-1 text-[8px] font-extrabold <?php echo e($this->statusClasses($service->status)); ?>"><?php echo e($service->status ?: 'Nonaktif'); ?></span>
                             </td>
                             <td class="px-4 py-4 text-right">
@@ -122,6 +127,10 @@
                 </div>
 
                 <div class="space-y-4 p-5">
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($errors->any()): ?>
+                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[10px] font-semibold text-rose-700"><?php echo e($errors->first()); ?></div>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
                     <div>
                         <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Nama Layanan</label>
                         <input type="text" wire:model="name" maxlength="100" placeholder="Contoh: Cuci Setrika Express" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
@@ -139,6 +148,46 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                         <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Deskripsi</label>
                         <textarea wire:model="description" rows="3" maxlength="500" placeholder="Jelaskan proses atau keunggulan layanan..." class="w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"></textarea>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['description'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="mt-1 text-[9px] font-semibold text-rose-600"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Foto Layanan / Fasilitas</label>
+                        <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3">
+                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                <div class="grid h-28 w-full shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white sm:h-20 sm:w-28">
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($image): ?>
+                                        <img src="<?php echo e($image->temporaryUrl()); ?>" alt="Pratinjau foto layanan" class="h-full w-full object-cover">
+                                    <?php elseif($existingImagePath && ! $removeImage): ?>
+                                        <img src="<?php echo e(\Illuminate\Support\Facades\Storage::disk('public')->url($existingImagePath)); ?>" alt="Foto layanan" class="h-full w-full object-cover">
+                                    <?php else: ?>
+                                        <div class="text-center text-slate-300">
+                                            <svg class="mx-auto h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 19"/></svg>
+                                            <p class="mt-1 text-[8px] font-bold">Belum ada foto</p>
+                                        </div>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <input type="file" wire:model="image" accept="image/png,image/jpeg,image/webp" class="block w-full text-[10px] font-semibold text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-[9px] file:font-extrabold file:text-white hover:file:bg-blue-700">
+                                    <p class="mt-1 text-[8px] leading-4 text-slate-400">JPG, PNG, atau WebP maks. 2 MB. Foto tampil di katalog dan galeri fasilitas pelanggan.</p>
+                                    <div class="mt-1 flex flex-wrap items-center gap-2">
+                                        <span wire:loading wire:target="image" class="text-[8px] font-bold text-blue-600">Mengunggah...</span>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($existingImagePath && ! $removeImage): ?>
+                                            <button type="button" wire:click="$set('removeImage', true)" class="rounded-md bg-rose-50 px-2 py-1 text-[8px] font-extrabold text-rose-600">Hapus foto</button>
+                                        <?php elseif($removeImage): ?>
+                                            <button type="button" wire:click="$set('removeImage', false)" class="rounded-md bg-slate-100 px-2 py-1 text-[8px] font-extrabold text-slate-600">Batal hapus</button>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['image'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }

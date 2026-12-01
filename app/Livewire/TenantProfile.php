@@ -66,12 +66,13 @@ class TenantProfile extends Component
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['required', 'string', 'max:1000'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ], [
             'name.required' => 'Nama outlet wajib diisi.',
             'address.required' => 'Lokasi atau alamat outlet wajib diisi.',
             'email.unique' => 'Email ini sudah digunakan outlet lain.',
             'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
             'image.max' => 'Ukuran foto maksimal 4 MB.',
         ]);
 
@@ -80,24 +81,19 @@ class TenantProfile extends Component
         $data['owner'] = $data['owner'] ?: null;
         $data['description'] = $data['description'] ?: null;
 
-        $imagePath = $this->existingImagePath;
+        $oldImagePath = $this->existingImagePath;
+        $newImagePath = $this->image
+            ? $this->image->store('tenant-images', 'public')
+            : null;
 
-        if ($this->removeImage && $imagePath) {
-            Storage::disk('public')->delete($imagePath);
-            $imagePath = null;
-        }
-
-        if ($this->image) {
-            if ($imagePath) {
-                Storage::disk('public')->delete($imagePath);
-            }
-
-            $imagePath = $this->image->store('tenant-images', 'public');
-        }
-
+        $imagePath = $newImagePath ?? ($this->removeImage ? null : $oldImagePath);
         $data['image_path'] = $imagePath;
 
         $tenant->update($data);
+
+        if ($oldImagePath && $oldImagePath !== $imagePath) {
+            Storage::disk('public')->delete($oldImagePath);
+        }
 
         $this->existingImagePath = $imagePath;
         $this->image = null;

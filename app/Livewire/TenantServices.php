@@ -111,7 +111,7 @@ class TenantServices extends Component
                     ->ignore($this->editingServiceId),
             ],
             'description' => ['nullable', 'string', 'max:500'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'price' => ['required', 'numeric', 'min:0', 'max:10000000'],
             'unit' => ['required', Rule::in(['kg', 'satuan'])],
             'estimatedDuration' => ['required', 'integer', 'min:1', 'max:30'],
@@ -120,6 +120,9 @@ class TenantServices extends Component
             'name.unique' => 'Nama layanan ini sudah ada di outlet Anda.',
             'price.numeric' => 'Harga harus berupa angka.',
             'price.min' => 'Harga tidak boleh negatif.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
+            'image.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
 
         $payload = [
@@ -131,21 +134,12 @@ class TenantServices extends Component
             'status' => $this->status,
         ];
 
-        $imagePath = $this->existingImagePath;
+        $oldImagePath = $this->existingImagePath;
+        $newImagePath = $this->image
+            ? $this->image->store('service-images', 'public')
+            : null;
 
-        if ($this->removeImage && $imagePath) {
-            Storage::disk('public')->delete($imagePath);
-            $imagePath = null;
-        }
-
-        if ($this->image) {
-            if ($imagePath) {
-                Storage::disk('public')->delete($imagePath);
-            }
-
-            $imagePath = $this->image->store('service-images', 'public');
-        }
-
+        $imagePath = $newImagePath ?? ($this->removeImage ? null : $oldImagePath);
         $payload['image_path'] = $imagePath;
 
         if ($this->editingServiceId) {
@@ -154,6 +148,10 @@ class TenantServices extends Component
         } else {
             Service::create($payload + ['tenant_id' => $tenant->id]);
             $this->feedback = 'Layanan baru berhasil ditambahkan.';
+        }
+
+        if ($oldImagePath && $oldImagePath !== $imagePath) {
+            Storage::disk('public')->delete($oldImagePath);
         }
 
         $this->closeModal();
@@ -177,6 +175,10 @@ class TenantServices extends Component
             $this->feedback = 'Layanan sudah memiliki pesanan. Nonaktifkan layanan ini alih-alih menghapusnya.';
 
             return;
+        }
+
+        if ($service->image_path) {
+            Storage::disk('public')->delete($service->image_path);
         }
 
         $service->delete();

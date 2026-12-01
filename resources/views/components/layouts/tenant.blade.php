@@ -31,6 +31,7 @@
             },
         };
     </script>
+    @livewireStyles
 </head>
 <body class="bg-[#f5f7fb] font-sans text-slate-800 antialiased">
     <div class="min-h-screen lg:flex">
@@ -177,5 +178,6 @@
             }
         });
     </script>
+    @livewireScripts
 </body>
 </html>
