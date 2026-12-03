@@ -37,23 +37,22 @@ class LaundrySearch extends Component
     #[Url(as: 'max_harga', except: 0)]
     public int $maxPrice = 0;
 
+    public int $minPriceOption = 2000;
+
     public int $maxPriceOption = 15000;
 
     public function mount(): void
     {
-        $activeServices = Service::query()
-            ->withoutGlobalScope('tenant')
-            ->where('status', 'Aktif')
-            ->get(['price']);
+        [$this->minPriceOption, $this->maxPriceOption] = $this->kiloanPriceRange();
 
-        $this->maxPriceOption = max(
-            (int) (ceil(((float) $activeServices->max('price')) / 1000) * 1000),
-            15000,
-        );
-
-        if ($this->maxPrice <= 0 || $this->maxPrice > $this->maxPriceOption) {
+        if ($this->maxPrice <= 0) {
             $this->maxPrice = $this->maxPriceOption;
         }
+
+        $this->maxPrice = max(
+            $this->minPriceOption,
+            min($this->maxPrice, $this->maxPriceOption),
+        );
     }
 
     public function updated(string $property): void
@@ -132,6 +131,7 @@ class LaundrySearch extends Component
                 $query->whereHas('services', function (Builder $relation): void {
                     $relation->withoutGlobalScope('tenant')
                         ->where('status', 'Aktif')
+                        ->where('unit', 'kg')
                         ->where('price', '<=', $this->maxPrice);
                 });
             })
@@ -164,5 +164,28 @@ class LaundrySearch extends Component
             'serviceFilters' => $serviceFilters,
             'areaName' => $this->location !== '' ? $this->location : 'Banyuwangi',
         ]);
+    }
+
+    /**
+     * @return array{0: int, 1: int}
+     */
+    private function kiloanPriceRange(): array
+    {
+        $prices = Service::query()
+            ->withoutGlobalScope('tenant')
+            ->where('status', 'Aktif')
+            ->where('unit', 'kg')
+            ->pluck('price')
+            ->map(fn ($price): float => (float) $price)
+            ->filter(fn (float $price): bool => $price > 0);
+
+        if ($prices->isEmpty()) {
+            return [2000, 15000];
+        }
+
+        $min = (int) (floor($prices->min() / 500) * 500);
+        $max = (int) (ceil($prices->max() / 500) * 500);
+
+        return [$min, max($max, $min + 500)];
     }
 }

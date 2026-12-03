@@ -155,15 +155,15 @@
                             <input
                                 type="range"
                                 wire:model.live.debounce.400ms="maxPrice"
-                                min="6000"
+                                min="<?php echo e($minPriceOption); ?>"
                                 max="<?php echo e($maxPriceOption); ?>"
                                 step="500"
                                 oninput="document.getElementById('max-price-label').textContent = 'Rp' + new Intl.NumberFormat('id-ID').format(this.value) + '/kg'"
                                 class="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-blue-600"
                             >
                             <div class="mt-1.5 flex items-center justify-between text-[10px] font-semibold text-slate-400">
-                                <span>Rp4.000</span>
-                                <span>Rp<?php echo e(number_format((int) (($maxPriceOption + 4000) / 2), 0, ',', '.')); ?></span>
+                                <span>Rp<?php echo e(number_format($minPriceOption, 0, ',', '.')); ?></span>
+                                <span>Rp<?php echo e(number_format((int) (round((($minPriceOption + $maxPriceOption) / 2) / 500) * 500), 0, ',', '.')); ?></span>
                                 <span>Rp<?php echo e(number_format($maxPriceOption, 0, ',', '.')); ?>+</span>
                             </div>
                         </div>
