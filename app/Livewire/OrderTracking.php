@@ -9,7 +9,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.customer')]
-#[Title('Lacak Pesanan — LaundryHub')]
+#[Title('Detail Pesanan — LaundryHub')]
 class OrderTracking extends Component
 {
     public int $orderId;
@@ -43,13 +43,7 @@ class OrderTracking extends Component
             'paymentMethod' => $payment?->payment_method ?: ($order->payment_method ?: 'Belum dipilih'),
             'paymentStatus' => $payment?->status ?: ($order->payment_status ?: 'Menunggu Pembayaran'),
             'whatsappUrl' => $this->whatsappUrl($order),
-            'courierLabel' => $order->courier ?: 'Armada Internal '.($order->tenant?->name ?? 'Mitra'),
-            'courierPhone' => $order->tenant?->phone ?: '-',
-            'pickupLabel' => match ($order->pickup_type) {
-                'pickup' => 'Antar-jemput mitra',
-                'dropoff' => 'Antar sendiri ke outlet',
-                default => 'Penyerahan belum diatur',
-            },
+            'pickupLabel' => 'Drop off di outlet',
             'weightLabel' => rtrim(rtrim(number_format((float) $order->weight, 2, ',', '.'), '0'), ','),
             'totalLabel' => number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.'),
         ]);
@@ -58,14 +52,11 @@ class OrderTracking extends Component
     public function statusLabel(string $status): string
     {
         return match ($status) {
-            'Pesanan Dibuat' => 'Pesanan Dibuat',
+            'Pesanan Dibuat' => 'Menunggu Konfirmasi Mitra',
             'Menunggu Pembayaran' => 'Menunggu Pembayaran',
-            'Menunggu Konfirmasi' => 'Konfirmasi Mitra',
-            'Diterima' => 'Diterima & Ditimbang',
-            'Dicuci' => 'Dicuci (Sedang Diproses Mesin)',
-            'Dikeringkan' => 'Pengeringan Drum Panas',
-            'Disetrika' => 'Disetrika Uap',
-            'Siap Diambil' => 'Siap Diantar Kurir',
+            'Menunggu Konfirmasi' => 'Menunggu Konfirmasi Mitra',
+            'Diterima', 'Dicuci', 'Dikeringkan', 'Disetrika' => 'Sedang Diproses',
+            'Siap Diambil' => 'Siap Diambil di Outlet',
             'Selesai' => 'Selesai',
             default => $status,
         };
@@ -105,8 +96,8 @@ class OrderTracking extends Component
     private function timeline(Order $order): array
     {
         $definitions = [
-            1 => ['title' => 'Sedang Diproses', 'description' => 'Cucian sedang diproses oleh mitra: dicuci, dikeringkan, lalu disetrika.'],
-            2 => ['title' => 'Siap Diambil', 'description' => 'Cucian sudah rapi dan dikemas. Silakan ambil di outlet atau tunggu kurir mitra.'],
+            1 => ['title' => 'Sedang Diproses', 'description' => 'Cucian sedang diproses oleh mitra outlet.'],
+            2 => ['title' => 'Siap Diambil', 'description' => 'Cucian sudah siap. Silakan ambil langsung di outlet mitra.'],
         ];
 
         $statusPerStep = [

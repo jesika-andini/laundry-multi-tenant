@@ -191,7 +191,7 @@
                             <td class="hidden px-4 py-4 text-[10px] font-bold text-slate-700 md:table-cell"><?php echo e($weight); ?> <?php echo e($unit); ?></td>
                             <td class="px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-slate-900">Rp<?php echo e(number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.')); ?></p>
-                                <span class="mt-1 inline-flex rounded px-1.5 py-0.5 text-[8px] font-bold <?php echo e($this->paymentClasses($order->payment_status ?: 'Menunggu Pembayaran')); ?>"><?php echo e($order->payment_status ?: 'Menunggu Pembayaran'); ?> • <?php echo e($order->payment_method ?: 'Tunai'); ?></span>
+                                <span class="mt-1 inline-flex rounded px-1.5 py-0.5 text-[8px] font-bold <?php echo e($this->paymentClasses($order->payment_status ?: 'Menunggu Pembayaran')); ?>"><?php echo e($order->payment_status ?: 'Menunggu Pembayaran'); ?> • <?php echo e($order->payment_method ?: 'COD'); ?></span>
                             </td>
                             <td class="px-4 py-4">
                                 <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[8px] font-extrabold <?php echo e($this->statusClasses($order->status)); ?>">
@@ -265,9 +265,7 @@
                         <div class="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2"><p class="font-extrabold text-amber-700">Catatan pelanggan</p><p class="mt-0.5 leading-4 text-amber-800/80"><?php echo e($selectedOrder->customer_note); ?></p></div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedOrder->address): ?>
-                        <div class="rounded-lg border border-slate-200 px-3 py-2"><p class="font-extrabold text-slate-700">Alamat penjemputan</p><p class="mt-0.5 leading-4 text-slate-500"><?php echo e($selectedOrder->address); ?></p></div>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    <div class="rounded-lg border border-slate-200 px-3 py-2"><p class="font-extrabold text-slate-700">Metode Penyerahan</p><p class="mt-0.5 leading-4 text-slate-500">Drop off di outlet</p></div>
 
                     <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedOrder->status === 'Selesai'): ?>

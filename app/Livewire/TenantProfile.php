@@ -81,7 +81,7 @@ class TenantProfile extends Component
         $data['owner'] = $data['owner'] ?: null;
         $data['description'] = $data['description'] ?: null;
 
-        $oldImagePath = $this->existingImagePath;
+        $oldImagePath = $tenant->image_path;
         $newImagePath = $this->image
             ? $this->image->store('tenant-images', 'public')
             : null;
@@ -89,7 +89,15 @@ class TenantProfile extends Component
         $imagePath = $newImagePath ?? ($this->removeImage ? null : $oldImagePath);
         $data['image_path'] = $imagePath;
 
-        $tenant->update($data);
+        try {
+            $tenant->update($data);
+        } catch (\Throwable $e) {
+            if ($newImagePath) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+
+            throw $e;
+        }
 
         if ($oldImagePath && $oldImagePath !== $imagePath) {
             Storage::disk('public')->delete($oldImagePath);

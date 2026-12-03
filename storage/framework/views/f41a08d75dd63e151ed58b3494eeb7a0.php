@@ -338,7 +338,7 @@
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a3 3 0 0 1 3-3h11a4 4 0 0 1 4 4v8Z"/><path d="M8 9h8M8 13h5"/></svg>
                 </span>
                 <h3 class="mt-3 text-sm font-extrabold text-slate-900">Layanan Darurat 24/7</h3>
-                <p class="mt-1.5 text-[10px] leading-5 text-slate-500">Kapan pun tiket pending? Hubungi hotline darurat intervensi kurir platform di <strong class="text-slate-700">0812-3456-7890</strong> (Bebas Pulsa).</p>
+                <p class="mt-1.5 text-[10px] leading-5 text-slate-500">Kapan pun tiket pending? Hubungi hotline darurat bantuan platform di <strong class="text-slate-700">0812-3456-7890</strong> (Bebas Pulsa).</p>
             </div>
         </div>
     </section>

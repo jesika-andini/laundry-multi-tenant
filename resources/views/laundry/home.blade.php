@@ -300,7 +300,7 @@
                         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Langkah 03</span>
                     </div>
                     <h3 class="mt-4 text-sm font-extrabold text-slate-900">Buat Pesanan</h3>
-                    <p class="mt-2 text-xs leading-5 text-slate-500">Tentukan metode antar-jemput langsung ke pintu kos atau rumah, atau drop-off mandiri ke outlet terdekat.</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">Pilih layanan lalu lakukan drop off langsung ke outlet terdekat.</p>
                 </article>
 
                 <article class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-950/5">
@@ -311,18 +311,18 @@
                         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Langkah 04</span>
                     </div>
                     <h3 class="mt-4 text-sm font-extrabold text-slate-900">Bayar Aman</h3>
-                    <p class="mt-2 text-xs leading-5 text-slate-500">Konfirmasi timbangan aktual via notifikasi digital, lalu bayar non-tunai dengan QRIS.</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">Konfirmasi timbangan aktual via notifikasi digital, lalu bayar dengan QRIS atau COD di outlet.</p>
                 </article>
 
                 <article class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-950/5">
                     <div class="flex items-center justify-between">
                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-600">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.7"/><circle cx="17.5" cy="18" r="1.7"/></svg>
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l1 2h3v16H5V5h3l1-2Z"/><path d="m9 13 2 2 4-4"/></svg>
                         </span>
                         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Langkah 05</span>
                     </div>
-                    <h3 class="mt-4 text-sm font-extrabold text-slate-900">Pantau Live</h3>
-                    <p class="mt-2 text-xs leading-5 text-slate-500">Pantau status cucian secara real-time: dicuci, dikeringkan, disetrika, siap diambil, hingga kurir mengantar pesanan.</p>
+                    <h3 class="mt-4 text-sm font-extrabold text-slate-900">Cek Status</h3>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">Lihat status cucian saat sedang diproses dan saat sudah siap diambil atau selesai.</p>
                 </article>
             </div>
         </section>
@@ -445,10 +445,10 @@
 
                     <article class="rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white to-slate-50/70 p-6 transition hover:border-blue-200 hover:shadow-lg hover:shadow-blue-950/5">
                         <span class="grid h-12 w-12 place-items-center rounded-xl bg-sky-600 text-white shadow-lg shadow-sky-600/20">
-                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/></svg>
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                         </span>
-                        <h3 class="mt-5 text-base font-extrabold text-slate-950">Notifikasi Live</h3>
-                        <p class="mt-2 text-xs leading-5 text-slate-500">Dapatkan pembaruan instan saat cucian mulai direndam, dikeringkan, disetrika rapi, hingga siap kembali ke tempat Anda.</p>
+                        <h3 class="mt-5 text-base font-extrabold text-slate-950">Pemantauan Sederhana</h3>
+                        <p class="mt-2 text-xs leading-5 text-slate-500">Cek status cucian saat sedang diproses dan saat sudah siap diambil atau selesai, tanpa pelacakan bertahap.</p>
                     </article>
                 </div>
             </div>
@@ -468,7 +468,7 @@
                         <h2 class="mt-4 max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
                             Punya Usaha Laundry? Gabung Jadi Mitra Tenant &amp; Kelola Bisnis Lebih Modern!
                         </h2>
-                        <p class="mt-3 max-w-xl text-sm leading-6 text-blue-50/85">Dapatkan sistem pembukuan digital otomatis, akses ribuan pelanggan di sekitarmu, dan integrasi kurir lokal dalam satu dashboard. Saat ini sudah ada {{ $totalTenants }} mitra aktif bersama LaundryMap.</p>
+                        <p class="mt-3 max-w-xl text-sm leading-6 text-blue-50/85">Dapatkan sistem pembukuan digital otomatis, akses ribuan pelanggan di sekitarmu, dan pembayaran QRIS atau COD dalam satu dashboard. Saat ini sudah ada {{ $totalTenants }} mitra aktif bersama LaundryMap.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <a href="{{ route('customer.partner.register') }}" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-700 shadow-lg shadow-blue-950/10 transition hover:-translate-y-0.5 hover:bg-blue-50">Daftar Jadi Mitra Sekarang</a>
                         </div>
@@ -482,8 +482,8 @@
                             Paket Tenant Map
                         </h3>
                         <ul class="mt-4 space-y-2.5 text-xs text-blue-50/90">
-                            <li class="flex items-center gap-2"><span class="grid h-4 w-4 place-items-center rounded-full bg-white/15"><svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>Penerimaan Pembayaran QRIS atau Tunai</li>
-                            <li class="flex items-center gap-2"><span class="grid h-4 w-4 place-items-center rounded-full bg-white/15"><svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>Notifikasi Otomatis ke Pelanggan</li>
+                            <li class="flex items-center gap-2"><span class="grid h-4 w-4 place-items-center rounded-full bg-white/15"><svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>Penerimaan Pembayaran QRIS atau COD</li>
+                            <li class="flex items-center gap-2"><span class="grid h-4 w-4 place-items-center rounded-full bg-white/15"><svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>Pemantauan Status Pesanan</li>
                             <li class="flex items-center gap-2"><span class="grid h-4 w-4 place-items-center rounded-full bg-white/15"><svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span>Laporan Omzet Harian &amp; Stok Detergen</li>
                         </ul>
                     </div>

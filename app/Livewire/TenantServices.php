@@ -134,7 +134,11 @@ class TenantServices extends Component
             'status' => $this->status,
         ];
 
-        $oldImagePath = $this->existingImagePath;
+        $service = $this->editingServiceId
+            ? $this->findService($this->editingServiceId)
+            : null;
+
+        $oldImagePath = $service?->image_path;
         $newImagePath = $this->image
             ? $this->image->store('service-images', 'public')
             : null;
@@ -142,12 +146,20 @@ class TenantServices extends Component
         $imagePath = $newImagePath ?? ($this->removeImage ? null : $oldImagePath);
         $payload['image_path'] = $imagePath;
 
-        if ($this->editingServiceId) {
-            $this->findService($this->editingServiceId)->update($payload);
-            $this->feedback = 'Layanan berhasil diperbarui.';
-        } else {
-            Service::create($payload + ['tenant_id' => $tenant->id]);
-            $this->feedback = 'Layanan baru berhasil ditambahkan.';
+        try {
+            if ($service) {
+                $service->update($payload);
+                $this->feedback = 'Layanan berhasil diperbarui.';
+            } else {
+                Service::create($payload + ['tenant_id' => $tenant->id]);
+                $this->feedback = 'Layanan baru berhasil ditambahkan.';
+            }
+        } catch (\Throwable $e) {
+            if ($newImagePath) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+
+            throw $e;
         }
 
         if ($oldImagePath && $oldImagePath !== $imagePath) {

@@ -63,7 +63,7 @@
 </head>
 <body>
     <div class="toolbar">
-        <a href="<?php echo e(route('customer.orders.show', $order->id)); ?>">&larr; Kembali ke pelacakan pesanan</a>
+        <a href="<?php echo e(route('customer.orders.show', $order->id)); ?>">&larr; Kembali ke detail pesanan</a>
         <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
@@ -115,7 +115,7 @@
                     <tr>
                         <td>
                             <div class="item-name"><?php echo e($order->service?->name ?? 'Layanan Laundry'); ?></div>
-                            <div class="item-sub"><?php echo e(ucfirst($order->pickup_type ?: 'dropoff')); ?> &bull; Estimasi <?php echo e($order->service?->estimated_duration ?? 2); ?> hari</div>
+                            <div class="item-sub">Drop off di outlet &bull; Estimasi <?php echo e($order->service?->estimated_duration ?? 2); ?> hari</div>
                         </td>
                         <td class="right"><?php echo e($weight); ?> kg</td>
                         <td class="right">Rp<?php echo e(number_format((float) ($order->service?->price ?? 0), 0, ',', '.')); ?></td>
@@ -126,14 +126,8 @@
 
             <div class="summary">
                 <div><span>Subtotal</span><span>Rp<?php echo e(number_format($subtotal, 0, ',', '.')); ?></span></div>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if((float) ($order->delivery_fee ?? 0) > 0): ?>
-                    <div><span>Biaya antar-jemput</span><span>Rp<?php echo e(number_format((float) $order->delivery_fee, 0, ',', '.')); ?></span></div>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if((float) ($order->platform_fee ?? 0) > 0): ?>
                     <div><span>Biaya layanan platform</span><span>Rp<?php echo e(number_format((float) $order->platform_fee, 0, ',', '.')); ?></span></div>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if((float) ($order->discount ?? 0) > 0): ?>
-                    <div><span>Diskon<?php echo e($order->voucher_code ? ' ('.$order->voucher_code.')' : ''); ?></span><span style="color:#059669">−Rp<?php echo e(number_format((float) $order->discount, 0, ',', '.')); ?></span></div>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <div class="total"><span>Total</span><span>Rp<?php echo e(number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.')); ?></span></div>
             </div>
@@ -149,7 +143,7 @@
 
             <div class="foot">
                 <span>Dokumen dibuat otomatis oleh <strong>LaundryHub</strong>.</span>
-                <span>Butuh bantuan? Hubungi mitra melalui halaman pelacakan pesanan.</span>
+                <span>Butuh bantuan? Hubungi mitra melalui halaman detail pesanan.</span>
             </div>
         </div>
     </main>

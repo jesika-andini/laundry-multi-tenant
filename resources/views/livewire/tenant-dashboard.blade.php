@@ -190,7 +190,7 @@
                             <td class="hidden px-4 py-4 text-[10px] font-bold text-slate-700 md:table-cell">{{ $weight }} {{ $unit }}</td>
                             <td class="px-4 py-4">
                                 <p class="text-[10px] font-extrabold text-slate-900">Rp{{ number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.') }}</p>
-                                <span class="mt-1 inline-flex rounded px-1.5 py-0.5 text-[8px] font-bold {{ $this->paymentClasses($order->payment_status ?: 'Menunggu Pembayaran') }}">{{ $order->payment_status ?: 'Menunggu Pembayaran' }} • {{ $order->payment_method ?: 'Tunai' }}</span>
+                                <span class="mt-1 inline-flex rounded px-1.5 py-0.5 text-[8px] font-bold {{ $this->paymentClasses($order->payment_status ?: 'Menunggu Pembayaran') }}">{{ $order->payment_status ?: 'Menunggu Pembayaran' }} • {{ $order->payment_method ?: 'COD' }}</span>
                             </td>
                             <td class="px-4 py-4">
                                 <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[8px] font-extrabold {{ $this->statusClasses($order->status) }}">
@@ -263,9 +263,7 @@
                         <div class="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2"><p class="font-extrabold text-amber-700">Catatan pelanggan</p><p class="mt-0.5 leading-4 text-amber-800/80">{{ $selectedOrder->customer_note }}</p></div>
                     @endif
 
-                    @if ($selectedOrder->address)
-                        <div class="rounded-lg border border-slate-200 px-3 py-2"><p class="font-extrabold text-slate-700">Alamat penjemputan</p><p class="mt-0.5 leading-4 text-slate-500">{{ $selectedOrder->address }}</p></div>
-                    @endif
+                    <div class="rounded-lg border border-slate-200 px-3 py-2"><p class="font-extrabold text-slate-700">Metode Penyerahan</p><p class="mt-0.5 leading-4 text-slate-500">Drop off di outlet</p></div>
 
                     <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                         @if ($selectedOrder->status === 'Selesai')

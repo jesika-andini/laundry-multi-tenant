@@ -54,14 +54,11 @@ class CustomerOrders extends Component
     public function statusLabel(string $status): string
     {
         return match ($status) {
-            'Pesanan Dibuat' => 'Pesanan Dibuat',
+            'Pesanan Dibuat' => 'Menunggu Konfirmasi Mitra',
             'Menunggu Pembayaran' => 'Menunggu Pembayaran',
-            'Menunggu Konfirmasi' => 'Konfirmasi Mitra',
-            'Diterima' => 'Diterima Outlet',
-            'Dicuci' => 'Sedang Dicuci',
-            'Dikeringkan' => 'Pengeringan',
-            'Disetrika' => 'Disetrika',
-            'Siap Diambil' => 'Siap Diantar',
+            'Menunggu Konfirmasi' => 'Menunggu Konfirmasi Mitra',
+            'Diterima', 'Dicuci', 'Dikeringkan', 'Disetrika' => 'Sedang Diproses',
+            'Siap Diambil' => 'Siap Diambil di Outlet',
             'Selesai' => 'Selesai',
             default => $status,
         };

@@ -200,8 +200,8 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                         <h2 class="mt-4 text-xl font-extrabold leading-snug">Kenapa bergabung jadi mitra?</h2>
                         <ul class="mt-4 space-y-3 text-xs text-blue-50/90">
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = [
-                                'Penerimaan pembayaran QRIS atau Tunai',
-                                'Notifikasi otomatis ke pelanggan',
+                                'Penerimaan pembayaran QRIS atau COD',
+                                'Pemantauan status pesanan',
                                 'Laporan omzet harian & stok detergen',
                                 'Outlet tampil di direktori LaundryMap',
                             ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $benefit): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>

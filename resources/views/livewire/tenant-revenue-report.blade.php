@@ -233,7 +233,7 @@
                             </td>
                             <td class="hidden px-4 py-4 sm:table-cell">
                                 <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[8px] font-extrabold text-emerald-700">{{ $transaction->payment_status ?: 'Lunas' }}</span>
-                                <p class="mt-1 text-[8px] font-semibold text-slate-400">{{ $transaction->payment_method ?: 'Tunai' }}</p>
+                                <p class="mt-1 text-[8px] font-semibold text-slate-400">{{ $transaction->payment_method ?: 'COD' }}</p>
                             </td>
                         </tr>
                     @empty

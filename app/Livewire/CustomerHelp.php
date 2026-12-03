@@ -26,7 +26,7 @@ class CustomerHelp extends Component
     ];
 
     public const SOLUTION_LABELS = [
-        'cuci-ulang' => 'Cuci Ulang Gratis (Antar-Jemput Ditanggung Mitra)',
+        'cuci-ulang' => 'Cuci Ulang Gratis (Ditanggung Mitra)',
         'kompensasi' => 'Kompensasi / Ganti Rugi Kerusakan Tunai',
         'refund' => 'Pengembalian Penuh Dana Escrow (Refund)',
     ];

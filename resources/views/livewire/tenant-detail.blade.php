@@ -28,7 +28,7 @@
                         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
                         {{ $tenant->address ?: 'Alamat belum tersedia' }}
                         <span class="text-white/40">•</span>
-                        <span>Radius antar-jemput 2 km</span>
+                        <span>Drop off langsung ke outlet</span>
                     </p>
                 </div>
                 <div class="flex items-center gap-2 rounded-lg bg-white/95 px-3 py-2 shadow-sm">
@@ -48,7 +48,7 @@
     <section class="mx-auto max-w-7xl px-5 pb-16">
         <div class="relative z-10 -mt-5 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-lg shadow-blue-950/5">
             <div class="flex flex-wrap gap-1">
-                @foreach (['tentang' => 'Tentang & Fasilitas', 'ulasan' => 'Ulasan Pelanggan (1.240)', 'kebijakan' => 'Kebijakan Antar-Jemput'] as $key => $label)
+                @foreach (['tentang' => 'Tentang & Fasilitas', 'ulasan' => 'Ulasan Pelanggan (1.240)', 'kebijakan' => 'Kebijakan Drop Off'] as $key => $label)
                     <button type="button" wire:click="setTab('{{ $key }}')" class="rounded-xl px-4 py-2.5 text-xs font-bold transition {{ $tab === $key ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-blue-600' }}">{{ $label }}</button>
                 @endforeach
             </div>
@@ -59,7 +59,7 @@
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
                     <span class="flex items-center gap-2"><span class="grid h-7 w-7 place-items-center rounded-lg bg-blue-50 text-blue-600"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span>Jaminan Higienis {{ $tenant->name }}</span>
                     <span class="text-slate-400">1 Mesin 1 Pelanggan • Sterilisasi Uap Panas • Garansi Cuci Ulang 100%</span>
-                    <span class="ml-auto flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Gratis Antar-Jemput</span>
+                    <span class="ml-auto flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Drop Off di Outlet</span>
                 </div>
             </div>
         @elseif ($tab === 'ulasan')
@@ -76,7 +76,7 @@
                     </div>
                 </div>
                 <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                    @foreach ([['Rina S.', 'Hasil cucian wangi dan rapi. Kurir tepat waktu, packing rapi.'], ['Budi P.', 'Selimut jadi bersih banget, wanginya tahan lama. Recommended!']] as [$reviewer, $review])
+                    @foreach ([['Rina S.', 'Hasil cucian wangi dan rapi. Pesanan selesai tepat waktu, packing rapi.'], ['Budi P.', 'Selimut jadi bersih banget, wanginya tahan lama. Recommended!']] as [$reviewer, $review])
                         <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
                             <p class="text-xs font-extrabold text-slate-800">{{ $reviewer }}</p>
                             <p class="mt-1 text-[11px] leading-5 text-slate-500">“{{ $review }}”</p>
@@ -86,10 +86,10 @@
             </div>
         @else
             <div class="mt-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
-                <h2 class="text-sm font-extrabold text-slate-900">Kebijakan Antar-Jemput</h2>
+                <h2 class="text-sm font-extrabold text-slate-900">Kebijakan Drop Off</h2>
                 <ul class="mt-3 grid gap-2 text-xs leading-5 text-slate-600 sm:grid-cols-2">
-                    <li class="flex gap-2"><span class="text-emerald-500">✓</span> Gratis antar-jemput untuk radius 2 km dari outlet {{ $tenant->name }}.</li>
-                    <li class="flex gap-2"><span class="text-emerald-500">✓</span> Penjemputan dijadwalkan sesuai slot waktu yang kamu pilih.</li>
+                    <li class="flex gap-2"><span class="text-emerald-500">✓</span> Antar cucian langsung ke outlet {{ $tenant->name }}.</li>
+                    <li class="flex gap-2"><span class="text-emerald-500">✓</span> Pembayaran tersedia via QRIS atau COD di outlet.</li>
                     <li class="flex gap-2"><span class="text-emerald-500">✓</span> Berat aktual ditimbang ulang saat pesanan diterima.</li>
                     <li class="flex gap-2"><span class="text-emerald-500">✓</span> Garansi cuci ulang bila hasil tidak sesuai standar.</li>
                 </ul>
@@ -213,7 +213,7 @@
 
                 <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <h2 class="text-xl font-extrabold tracking-tight text-slate-950">Lokasi &amp; Jangkauan Outlet</h2>
-                    <p class="mt-1 text-xs text-slate-500">Outlet {{ $tenant->name }} siap melayani penjemputan di area sekitar {{ $tenant->address ?: 'kota Anda' }}.</p>
+                    <p class="mt-1 text-xs text-slate-500">Outlet {{ $tenant->name }} siap melayani drop off langsung di {{ $tenant->address ?: 'lokasi outlet' }}.</p>
                     <div class="relative mt-4 h-64 overflow-hidden rounded-xl border border-slate-200 bg-[#eef3f1]">
                         <div class="absolute inset-0 opacity-70" style="background-image:linear-gradient(#dbe7e3 1px,transparent 1px),linear-gradient(90deg,#dbe7e3 1px,transparent 1px);background-size:48px 48px"></div>
                         <div class="absolute left-[18%] top-[28%] h-24 w-40 rounded-lg bg-[#cfe3dc]"></div>
@@ -283,7 +283,6 @@
 
                     <div class="mt-4 space-y-2 border-t border-dashed border-slate-200 pt-4 text-xs">
                         <div class="flex justify-between gap-2 text-slate-500"><span>Subtotal Layanan ({{ rtrim(rtrim(number_format($weight, 2, ',', '.'), '0'), ',') }} {{ $selectedService && strtolower($selectedService->unit) === 'kg' ? 'kg' : 'item' }})</span><span class="font-bold text-slate-800">Rp{{ number_format($subtotal, 0, ',', '.') }}</span></div>
-                        <div class="flex justify-between gap-2 text-slate-500"><span>Biaya Penjemputan</span><span class="font-bold text-emerald-600">GRATIS</span></div>
                         <div class="flex justify-between gap-2 text-slate-500"><span>Packing Seal Higienis</span><span class="font-bold text-emerald-600">Termasuk</span></div>
                     </div>
 
@@ -300,7 +299,7 @@
 
                     <p class="mt-3 flex items-start gap-2 text-[10px] leading-4 text-slate-500">
                         <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
-                        Hanya melayani pesanan untuk cabang {{ $tenant->name }}. Pembayaran aman lewat LaundryHub Pay atau COD.
+                        Hanya melayani pesanan untuk cabang {{ $tenant->name }}. Pembayaran tersedia via QRIS atau COD di outlet.
                     </p>
                 </div>
 

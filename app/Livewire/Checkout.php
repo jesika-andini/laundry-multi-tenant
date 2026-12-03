@@ -7,7 +7,6 @@ use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Tenant;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,23 +26,9 @@ class Checkout extends Component
 
     public float $weight = 1.0;
 
-    public string $deliveryMethod = 'pickup';
-
-    public string $address = '';
-
-    public string $pickupDate = '';
-
-    public string $pickupTime = '14:00';
-
-    public string $courier = 'internal';
-
     public string $notes = '';
 
     public string $paymentMethod = 'qris';
-
-    public string $voucherCode = 'HEMATBERSIH';
-
-    public string $appliedVoucher = 'HEMATBERSIH';
 
     public string $draftCode = '';
 
@@ -70,7 +55,6 @@ class Checkout extends Component
 
         $this->serviceId = $service->id;
         $this->weight = max($this->weight, $this->minimumWeight());
-        $this->pickupDate = now()->toDateString();
 
         $this->draftCode = 'TRX-'.str_pad(
             (string) (Order::query()->withoutGlobalScope('tenant')->count() + 1),
@@ -95,29 +79,6 @@ class Checkout extends Component
         $this->weight = max($this->minimumWeight(), $this->weight - 1);
     }
 
-    public function applyVoucher(): void
-    {
-        $code = Str::upper(trim($this->voucherCode));
-
-        if ($code !== 'HEMATBERSIH') {
-            $this->appliedVoucher = '';
-            $this->addError('voucherCode', 'Kode voucher tidak valid. Gunakan HEMATBERSIH.');
-
-            return;
-        }
-
-        $this->voucherCode = $code;
-        $this->appliedVoucher = $code;
-        $this->resetValidation('voucherCode');
-    }
-
-    public function removeVoucher(): void
-    {
-        $this->appliedVoucher = '';
-        $this->voucherCode = '';
-        $this->resetValidation('voucherCode');
-    }
-
     public function placeOrder()
     {
         if (! Auth::check()) {
@@ -134,7 +95,7 @@ class Checkout extends Component
 
         $minimum = $this->minimumWeightFor($service->unit);
 
-        $rules = [
+        $this->validate([
             'serviceId' => [
                 'required',
                 Rule::exists('services', 'id')->where(
@@ -142,53 +103,28 @@ class Checkout extends Component
                 ),
             ],
             'weight' => ['required', 'numeric', 'min:'.$minimum, 'max:200'],
-            'deliveryMethod' => ['required', Rule::in(['pickup', 'dropoff'])],
             'paymentMethod' => ['required', Rule::in(array_keys($this->paymentOptions()))],
             'notes' => ['nullable', 'string', 'max:500'],
-            'voucherCode' => ['nullable', 'string', 'max:50'],
-        ];
-
-        if ($this->deliveryMethod === 'pickup') {
-            $rules['address'] = ['required', 'string', 'min:10', 'max:500'];
-            $rules['pickupDate'] = ['required', 'date', 'after_or_equal:today'];
-            $rules['pickupTime'] = ['required', Rule::in(array_keys($this->timeSlots()))];
-            $rules['courier'] = ['required', Rule::in(array_keys($this->courierOptions()))];
-        }
-
-        $this->validate($rules, [
+        ], [
             'weight.min' => 'Berat minimal '.$minimum.' '.$this->unitLabel($service->unit).'.',
             'weight.max' => 'Berat maksimal 200 kg/item per pesanan.',
-            'address.required' => 'Alamat penjemputan wajib diisi.',
-            'address.min' => 'Alamat terlalu singkat, mohon lengkapi.',
-            'pickupDate.required' => 'Tanggal penjemputan wajib dipilih.',
-            'pickupDate.after_or_equal' => 'Tanggal penjemputan tidak boleh di masa lalu.',
-            'pickupTime.required' => 'Slot waktu penjemputan wajib dipilih.',
-            'courier.required' => 'Pilih kurir yang akan menjemput.',
             'paymentMethod.required' => 'Pilih metode pembayaran.',
         ], [
             'serviceId' => 'layanan',
-            'deliveryMethod' => 'metode penyerahan',
-            'pickupDate' => 'tanggal penjemputan',
-            'pickupTime' => 'waktu penjemputan',
             'paymentMethod' => 'metode pembayaran',
         ]);
 
         $subtotal = round((float) $service->price * $this->weight, 2);
-        $deliveryFee = $this->deliveryFee();
-        $discount = $this->discount();
         $platformFee = $this->platformFee();
-        $total = max(0, round($subtotal + $deliveryFee - $discount + $platformFee, 2));
-
-        $pickupAt = $this->deliveryMethod === 'pickup'
-            ? Carbon::parse($this->pickupDate.' '.$this->pickupTime)
-            : null;
+        $total = max(0, round($subtotal + $platformFee, 2));
 
         $orderCode = $this->generateOrderCode();
 
         try {
-            DB::transaction(function () use ($service, $total, $deliveryFee, $discount, $platformFee, $pickupAt, $orderCode): void {
+            DB::transaction(function () use ($service, $total, $platformFee, $orderCode): void {
                 $order = Order::create([
-                    'tenant_id' => $this->tenantId,                    'customer_id' => Auth::id(),
+                    'tenant_id' => $this->tenantId,
+                    'customer_id' => Auth::id(),
                     'service_id' => $service->id,
                     'order_code' => $orderCode,
                     'weight' => $this->weight,
@@ -197,14 +133,14 @@ class Checkout extends Component
                     'customer_note' => $this->notes !== '' ? $this->notes : null,
                     'payment_method' => $this->paymentLabel($this->paymentMethod),
                     'payment_status' => 'Menunggu Pembayaran',
-                    'pickup_type' => $this->deliveryMethod,
-                    'address' => $this->deliveryMethod === 'pickup' ? $this->address : null,
-                    'pickup_at' => $pickupAt,
-                    'courier' => $this->deliveryMethod === 'pickup' ? $this->courierOptions()[$this->courier] : null,
-                    'delivery_fee' => $deliveryFee,
-                    'discount' => $discount,
+                    'pickup_type' => 'dropoff',
+                    'address' => null,
+                    'pickup_at' => null,
+                    'courier' => null,
+                    'delivery_fee' => 0,
+                    'discount' => 0,
                     'platform_fee' => $platformFee,
-                    'voucher_code' => $this->appliedVoucher !== '' ? $this->appliedVoucher : null,
+                    'voucher_code' => null,
                 ]);
 
                 $this->orderId = $order->id;
@@ -262,16 +198,6 @@ class Checkout extends Component
         return $service ? round((float) $service->price * $this->weight, 2) : 0.0;
     }
 
-    public function deliveryFee(): float
-    {
-        return $this->deliveryMethod === 'pickup' ? 5000.0 : 0.0;
-    }
-
-    public function discount(): float
-    {
-        return $this->appliedVoucher === 'HEMATBERSIH' ? 5000.0 : 0.0;
-    }
-
     public function platformFee(): float
     {
         return 1000.0;
@@ -279,7 +205,7 @@ class Checkout extends Component
 
     public function total(): float
     {
-        return max(0, round($this->subtotal() + $this->deliveryFee() - $this->discount() + $this->platformFee(), 2));
+        return max(0, round($this->subtotal() + $this->platformFee(), 2));
     }
 
     public function minimumWeight(): float
@@ -292,39 +218,11 @@ class Checkout extends Component
     /**
      * @return array<string, string>
      */
-    public function timeSlots(): array
-    {
-        return [
-            '08:00' => '08.00 - 10.00 WIB',
-            '10:00' => '10.00 - 12.00 WIB',
-            '14:00' => '14.00 - 16.00 WIB',
-            '16:00' => '16.00 - 18.00 WIB',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function courierOptions(): array
-    {
-        $tenant = $this->tenant();
-
-        return [
-            'internal' => 'Armada Internal '.($tenant?->name ?? 'Laundry'),
-            'mitra' => 'Kurir Mitra LaundryHub',
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
     public function paymentOptions(): array
     {
         return [
             'qris' => 'QRIS',
-            'va' => 'Virtual Account Bank',
-            'ewallet' => 'Dompet Digital',
-            'cod' => 'Bayar Tunai (COD)',
+            'cod' => 'COD',
         ];
     }
 

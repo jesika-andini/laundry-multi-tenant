@@ -6,7 +6,7 @@
                     <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>Ringkasan Platform
                 </p>
                 <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Selamat datang, {{ auth()->user()?->name }}</h1>
-                <p class="mt-2 max-w-2xl text-[11px] leading-5 text-slate-300">Pantau performa seluruh tenant LaundryMap, omzet platform, pesanan aktif, dan komplain pelanggan secara real-time.</p>
+                <p class="mt-2 max-w-2xl text-[11px] leading-5 text-slate-300">Pantau performa seluruh tenant LaundryMap, omzet platform, pesanan aktif, dan komplain pelanggan dalam satu dashboard.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('admin.tenants.index') }}" class="rounded-lg bg-white px-4 py-2.5 text-[10px] font-extrabold text-slate-900 transition hover:bg-teal-50">Kelola Tenant</a>

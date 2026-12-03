@@ -21,8 +21,7 @@ class OrderController extends Controller
             'customer_id' => 'required|integer|exists:users,id',
             'service_id' => 'required|integer|exists:services,id',
             'weight' => 'required|numeric|gt:0',
-            'pickup_type' => 'nullable|string|max:50',
-            'address' => 'nullable|string',
+            'payment_method' => 'nullable|string|in:qris,cod',
         ]);
 
         $tenant = Tenant::where('id', $validated['tenant_id'])
@@ -81,10 +80,17 @@ class OrderController extends Controller
                 'order_code' => 'ORD-' . now()->format('ymdHis') . Str::upper(Str::random(6)),
                 'weight' => $validated['weight'],
                 'total' => $total,
+                'payment_method' => strtoupper($validated['payment_method'] ?? 'qris'),
                 'payment_status' => 'Menunggu Pembayaran',
                 'status' => $status,
-                'pickup_type' => $validated['pickup_type'] ?? null,
-                'address' => $validated['address'] ?? null,
+                'pickup_type' => 'dropoff',
+                'address' => null,
+                'pickup_at' => null,
+                'courier' => null,
+                'delivery_fee' => 0,
+                'discount' => 0,
+                'platform_fee' => 0,
+                'voucher_code' => null,
             ]);
 
             OrderStatusHistory::create([

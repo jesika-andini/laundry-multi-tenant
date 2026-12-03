@@ -11,10 +11,10 @@
                 <div>
                     <p class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-600">
                         <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
-                        Tracking Portal Pelanggan
+                        Riwayat &amp; Status Pesanan
                     </p>
                     <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Pesanan Saya</h1>
-                    <p class="mt-1 text-sm text-slate-500">Pantau status cucian dan lacak setiap tahap pesananmu secara real-time.</p>
+                    <p class="mt-1 text-sm text-slate-500">Lihat status cucian saat sedang diproses atau saat sudah siap diambil.</p>
                 </div>
                 <a href="<?php echo e(route('customer.services')); ?>" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -75,12 +75,12 @@
                             <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500">
                                 <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h7"/></svg><?php echo e($weightLabel); ?> <?php echo e($unit); ?></span>
                                 <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><?php echo e($order->payment_method ?: 'Pembayaran belum dipilih'); ?></span>
-                                <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><?php echo e($order->pickup_type === 'dropoff' ? 'Datang langsung' : ($order->pickup_type === 'pickup' ? 'Antar-jemput mitra' : 'Penyerahan belum diatur')); ?></span>
+                                <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Drop off di outlet</span>
                             </div>
 
                             <div class="mt-4">
                                 <div class="flex items-center justify-between gap-2 text-[10px] font-semibold text-slate-500">
-                                    <span><?php echo e($step === 2 ? 'Siap Diambil' : 'Sedang Diproses'); ?></span>
+                                    <span><?php echo e($order->status === 'Selesai' ? 'Selesai' : ($step === 2 ? 'Siap Diambil' : 'Sedang Diproses')); ?></span>
                                     <span class="font-extrabold text-blue-700"><?php echo e($progress); ?>%</span>
                                 </div>
                                 <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
@@ -95,8 +95,7 @@
                                 <p class="text-xl font-extrabold tracking-tight text-blue-700">Rp<?php echo e(number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.')); ?></p>
                             </div>
                             <a href="<?php echo e(route('customer.orders.show', $order->id)); ?>" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-blue-700">
-                                <?php echo e($order->status === 'Selesai' ? 'Lihat Detail' : 'Lacak Pesanan'); ?>
-
+                                Lihat Detail
                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
                             </a>
                         </div>

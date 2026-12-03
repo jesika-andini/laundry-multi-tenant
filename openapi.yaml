@@ -62,8 +62,7 @@ paths:
               customer_id: 10
               service_id: 3
               weight: 3
-              pickup_type: "datang_langsung"
-              address: null
+              payment_method: "qris"
 
       responses:
 
@@ -268,6 +267,11 @@ components:
           type: number
           example: 30000
 
+        payment_method:
+          type: string
+          enum: [QRIS, COD]
+          example: "QRIS"
+
         payment_status:
           type: string
           example: "Menunggu Pembayaran"
@@ -278,7 +282,7 @@ components:
 
         pickup_type:
           type: string
-          example: "datang_langsung"
+          example: "dropoff"
 
         address:
           type: string
@@ -303,7 +307,6 @@ components:
         - customer_id
         - service_id
         - weight
-        - pickup_type
 
       properties:
 
@@ -323,14 +326,11 @@ components:
           type: number
           example: 3
 
-        pickup_type:
+        payment_method:
           type: string
-          example: "datang_langsung"
-
-        address:
-          type: string
-          nullable: true
-          example: null
+          enum: [qris, cod]
+          default: qris
+          example: "qris"
 
 
     LaundryUpdateInput:
@@ -345,15 +345,6 @@ components:
         status:
           type: string
           example: "Diproses"
-
-        pickup_type:
-          type: string
-          example: "diambil"
-
-        address:
-          type: string
-          nullable: true
-          example: "Jl. Contoh No. 10"
 
 
     LaundryResponse:
