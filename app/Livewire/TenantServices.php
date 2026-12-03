@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Service;
 use App\Models\Tenant;
+use App\Models\TenantFacility;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -18,7 +19,23 @@ class TenantServices extends Component
 {
     use WithFileUploads;
 
+    private const MAX_FACILITIES = 6;
+
     public bool $showModal = false;
+
+    public bool $showFacilityModal = false;
+
+    public ?int $editingFacilityId = null;
+
+    public string $facilityTitle = '';
+
+    public string $facilityCaption = '';
+
+    public $facilityImage = null;
+
+    public ?string $existingFacilityImagePath = null;
+
+    public bool $removeFacilityImage = false;
 
     public ?int $editingServiceId = null;
 
@@ -95,6 +112,134 @@ class TenantServices extends Component
         $this->existingImagePath = null;
         $this->removeImage = false;
         $this->resetValidation();
+    }
+
+    public function openFacilityCreate(): void
+    {
+        $this->resetValidation();
+        $this->feedback = '';
+
+        if ($this->facilityCount() >= self::MAX_FACILITIES) {
+            $this->feedback = 'Maksimal '.self::MAX_FACILITIES.' foto fasilitas. Hapus salah satu foto terlebih dahulu.';
+
+            return;
+        }
+
+        $this->editingFacilityId = null;
+        $this->facilityTitle = '';
+        $this->facilityCaption = '';
+        $this->facilityImage = null;
+        $this->existingFacilityImagePath = null;
+        $this->removeFacilityImage = false;
+        $this->showFacilityModal = true;
+    }
+
+    public function openFacilityEdit(int $facilityId): void
+    {
+        $facility = $this->findFacility($facilityId);
+
+        $this->resetValidation();
+        $this->feedback = '';
+        $this->editingFacilityId = $facility->id;
+        $this->facilityTitle = $facility->title;
+        $this->facilityCaption = (string) ($facility->caption ?? '');
+        $this->facilityImage = null;
+        $this->existingFacilityImagePath = $facility->image_path;
+        $this->removeFacilityImage = false;
+        $this->showFacilityModal = true;
+    }
+
+    public function closeFacilityModal(): void
+    {
+        $this->showFacilityModal = false;
+        $this->editingFacilityId = null;
+        $this->facilityImage = null;
+        $this->existingFacilityImagePath = null;
+        $this->removeFacilityImage = false;
+        $this->resetValidation();
+    }
+
+    public function saveFacility(): void
+    {
+        $tenant = $this->tenant();
+        $isEditing = $this->editingFacilityId !== null;
+
+        $this->validate([
+            'facilityTitle' => ['required', 'string', 'max:100'],
+            'facilityCaption' => ['nullable', 'string', 'max:200'],
+            'facilityImage' => [
+                $isEditing ? 'nullable' : 'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ], [
+            'facilityTitle.required' => 'Nama fasilitas wajib diisi.',
+            'facilityImage.required' => 'Foto fasilitas wajib diunggah.',
+            'facilityImage.image' => 'File harus berupa gambar.',
+            'facilityImage.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
+            'facilityImage.max' => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        $facility = $isEditing ? $this->findFacility((int) $this->editingFacilityId) : null;
+        $oldImagePath = $facility?->image_path;
+        $newImagePath = $this->facilityImage
+            ? $this->facilityImage->store('facility-images', 'public')
+            : null;
+        $imagePath = $newImagePath ?? ($this->removeFacilityImage ? null : $oldImagePath);
+
+        if (! $imagePath) {
+            if ($newImagePath) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+
+            $this->addError('facilityImage', 'Foto fasilitas wajib diunggah.');
+
+            return;
+        }
+
+        $payload = [
+            'title' => trim($this->facilityTitle),
+            'caption' => trim($this->facilityCaption) !== '' ? trim($this->facilityCaption) : null,
+            'image_path' => $imagePath,
+        ];
+
+        try {
+            if ($facility) {
+                $facility->update($payload);
+                $this->feedback = 'Foto fasilitas berhasil diperbarui.';
+            } else {
+                TenantFacility::create($payload + [
+                    'tenant_id' => $tenant->id,
+                    'sort_order' => $this->facilityCount() + 1,
+                ]);
+                $this->feedback = 'Foto fasilitas berhasil ditambahkan.';
+            }
+        } catch (\Throwable $e) {
+            if ($newImagePath) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+
+            throw $e;
+        }
+
+        if ($oldImagePath && $oldImagePath !== $imagePath) {
+            Storage::disk('public')->delete($oldImagePath);
+        }
+
+        $this->closeFacilityModal();
+    }
+
+    public function deleteFacility(int $facilityId): void
+    {
+        $facility = $this->findFacility($facilityId);
+
+        if ($facility->image_path) {
+            Storage::disk('public')->delete($facility->image_path);
+        }
+
+        $facility->delete();
+        $this->feedback = 'Foto fasilitas berhasil dihapus.';
     }
 
     public function save(): void
@@ -211,9 +356,19 @@ class TenantServices extends Component
             ->orderBy('name')
             ->get();
 
+        $facilities = TenantFacility::query()
+            ->withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenant->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         return view('livewire.tenant-services', [
             'tenant' => $tenant,
             'services' => $services,
+            'facilities' => $facilities,
+            'facilityCount' => $facilities->count(),
+            'facilityLimit' => self::MAX_FACILITIES,
             'totalServices' => (clone $base)->count(),
             'activeServices' => (clone $base)->where('status', 'Aktif')->count(),
             'inactiveServices' => (clone $base)->where('status', 'Nonaktif')->count(),
@@ -253,5 +408,21 @@ class TenantServices extends Component
             ->withoutGlobalScope('tenant')
             ->where('tenant_id', $this->tenant()->id)
             ->findOrFail($serviceId);
+    }
+
+    private function findFacility(int $facilityId): TenantFacility
+    {
+        return TenantFacility::query()
+            ->withoutGlobalScope('tenant')
+            ->where('tenant_id', $this->tenant()->id)
+            ->findOrFail($facilityId);
+    }
+
+    private function facilityCount(): int
+    {
+        return TenantFacility::query()
+            ->withoutGlobalScope('tenant')
+            ->where('tenant_id', $this->tenant()->id)
+            ->count();
     }
 }

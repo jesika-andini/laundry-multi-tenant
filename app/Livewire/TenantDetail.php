@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Service;
 use App\Models\Tenant;
+use App\Models\TenantFacility;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -121,6 +122,7 @@ class TenantDetail extends Component
         return view('livewire.tenant-detail', [
             'tenant' => $tenant,
             'services' => $this->services(),
+            'facilities' => $this->facilities(),
             'selectedService' => $this->selectedService(),
         ]);
     }
@@ -135,6 +137,19 @@ class TenantDetail extends Component
             ->where('tenant_id', $this->tenantId)
             ->where('status', 'Aktif')
             ->orderBy('price')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, TenantFacility>
+     */
+    protected function facilities(): Collection
+    {
+        return TenantFacility::query()
+            ->withoutGlobalScope('tenant')
+            ->where('tenant_id', $this->tenantId)
+            ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
     }
 

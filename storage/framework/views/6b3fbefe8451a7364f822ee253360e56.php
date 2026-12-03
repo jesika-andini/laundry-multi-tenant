@@ -172,31 +172,43 @@
                     <?php
                         $facilityCards = collect();
 
-                        if ($tenant->image_path) {
-                            $facilityCards->push([
-                                $tenant->imageUrl(),
-                                'Outlet '.$tenant->name,
-                                'Foto area dan fasilitas laundry mitra.',
-                            ]);
-                        }
-
-                        foreach ($services as $service) {
-                            if ($service->image_path && $facilityCards->count() < 3) {
+                        if ($facilities->isNotEmpty()) {
+                            foreach ($facilities as $facility) {
+                                if ($facility->image_path) {
+                                    $facilityCards->push([
+                                        $facility->imageUrl(),
+                                        $facility->title,
+                                        $facility->caption ?: 'Fasilitas workshop '.$tenant->name.'.',
+                                    ]);
+                                }
+                            }
+                        } else {
+                            if ($tenant->image_path) {
                                 $facilityCards->push([
-                                    $service->imageUrl(),
-                                    $service->name,
-                                    $service->description ?: 'Layanan unggulan dari '.$tenant->name.'.',
+                                    $tenant->imageUrl(),
+                                    'Outlet '.$tenant->name,
+                                    'Foto area dan fasilitas laundry mitra.',
                                 ]);
                             }
-                        }
 
-                        $facilityCards = $facilityCards
-                            ->concat([
-                                ['https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=600&q=80', 'Mesin Industri LG Commercial', 'Putaran halus, tidak merusak serat baju'],
-                                ['https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=600&q=80', 'Setrika Uap Boiler Gas', 'Anti-gosong dan lipatan tajam presisi'],
-                                ['https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80', 'Parfum Grade-A & Eco Soap', 'Aman untuk kulit sensitif dan bayi'],
-                            ])
-                            ->take(3);
+                            foreach ($services as $service) {
+                                if ($service->image_path && $facilityCards->count() < 3) {
+                                    $facilityCards->push([
+                                        $service->imageUrl(),
+                                        $service->name,
+                                        $service->description ?: 'Layanan unggulan dari '.$tenant->name.'.',
+                                    ]);
+                                }
+                            }
+
+                            $facilityCards = $facilityCards
+                                ->concat([
+                                    ['https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=600&q=80', 'Mesin Industri LG Commercial', 'Putaran halus, tidak merusak serat baju'],
+                                    ['https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=600&q=80', 'Setrika Uap Boiler Gas', 'Anti-gosong dan lipatan tajam presisi'],
+                                    ['https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80', 'Parfum Grade-A & Eco Soap', 'Aman untuk kulit sensitif dan bayi'],
+                                ])
+                                ->take(3);
+                        }
                     ?>
 
                     <div class="mt-4 grid gap-3 sm:grid-cols-3">

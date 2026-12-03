@@ -29,6 +29,49 @@
     <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
             <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-base font-extrabold tracking-tight text-slate-950">Fasilitas Workshop</h2>
+                    <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[8px] font-extrabold text-blue-700">{{ $facilityCount }}/{{ $facilityLimit }} foto</span>
+                </div>
+                <p class="mt-0.5 text-[10px] text-slate-500">Foto ini tampil di bagian fasilitas workshop pada halaman detail outlet pelanggan.</p>
+            </div>
+            <button type="button" wire:click="openFacilityCreate" @disabled($facilityCount >= $facilityLimit) class="rounded-lg bg-blue-600 px-4 py-2.5 text-[9px] font-extrabold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">+ Tambah Foto Fasilitas</button>
+        </div>
+
+        <div class="p-4 sm:p-5">
+            @if ($facilities->isNotEmpty())
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($facilities as $facility)
+                        <figure wire:key="tenant-facility-{{ $facility->id }}" class="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                            <div class="relative">
+                                <img src="{{ $facility->imageUrl() }}" alt="{{ $facility->title }}" class="h-40 w-full object-cover" loading="lazy">
+                                <div class="absolute inset-x-0 top-0 flex justify-end gap-1.5 bg-gradient-to-b from-slate-950/50 to-transparent p-2">
+                                    <button type="button" wire:click="openFacilityEdit({{ $facility->id }})" class="rounded-lg bg-white/95 px-2.5 py-1.5 text-[8px] font-extrabold text-slate-700 shadow-sm transition hover:text-blue-700">Edit</button>
+                                    <button type="button" wire:click="deleteFacility({{ $facility->id }})" wire:confirm="Hapus foto fasilitas ini?" class="rounded-lg bg-white/95 px-2.5 py-1.5 text-[8px] font-extrabold text-rose-600 shadow-sm transition hover:bg-rose-50">Hapus</button>
+                                </div>
+                            </div>
+                            <figcaption class="p-3">
+                                <p class="text-[11px] font-extrabold text-slate-900">{{ $facility->title }}</p>
+                                <p class="mt-1 line-clamp-2 text-[9px] leading-4 text-slate-500">{{ $facility->caption ?: 'Foto fasilitas workshop '.$tenant->name.'.' }}</p>
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+            @else
+                <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-10 text-center">
+                    <div class="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-white text-slate-300 shadow-sm">
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 19"/></svg>
+                    </div>
+                    <p class="mt-3 text-xs font-extrabold text-slate-600">Belum ada foto fasilitas workshop</p>
+                    <p class="mx-auto mt-1 max-w-sm text-[10px] leading-4 text-slate-400">Tambahkan foto mesin, area produksi, atau perlengkapan outlet. Selama belum ada foto, halaman pelanggan memakai galeri bawaan.</p>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+            <div>
                 <h2 class="text-base font-extrabold tracking-tight text-slate-950">Daftar Layanan</h2>
                 <p class="mt-0.5 text-[10px] text-slate-500">Layanan aktif otomatis tampil di halaman pelanggan.</p>
             </div>
@@ -214,6 +257,80 @@
                     <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
                         <button type="button" wire:click="closeModal" class="rounded-lg border border-slate-200 px-4 py-2.5 text-[10px] font-extrabold text-slate-600">Batal</button>
                         <button type="submit" wire:loading.attr="disabled" wire:target="save" class="rounded-lg bg-blue-600 px-5 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60">{{ $editingServiceId ? 'Simpan Perubahan' : 'Simpan Layanan' }}</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    @endif
+
+    @if ($showFacilityModal)
+        <div class="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-5" wire:key="tenant-facility-modal">
+            <button type="button" class="absolute inset-0 h-full w-full cursor-default" wire:click="closeFacilityModal" aria-label="Tutup form fasilitas"></button>
+            <form wire:submit="saveFacility" class="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4">
+                    <div>
+                        <p class="text-[8px] font-extrabold uppercase tracking-[0.14em] text-blue-600">{{ $editingFacilityId ? 'Perbarui Fasilitas' : 'Fasilitas Baru' }}</p>
+                        <h3 class="mt-0.5 text-base font-extrabold text-slate-950">{{ $editingFacilityId ? 'Edit Foto Fasilitas' : 'Tambah Foto Fasilitas' }}</h3>
+                        <p class="mt-1 text-[9px] text-slate-500">Foto dan keterangan akan tampil di halaman detail outlet pelanggan.</p>
+                    </div>
+                    <button type="button" wire:click="closeFacilityModal" class="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:text-slate-900">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </div>
+
+                <div class="space-y-4 p-5">
+                    @if ($errors->any())
+                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[10px] font-semibold text-rose-700">{{ $errors->first() }}</div>
+                    @endif
+
+                    <div>
+                        <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Nama Fasilitas</label>
+                        <input type="text" wire:model="facilityTitle" maxlength="100" placeholder="Contoh: Mesin Cuci Industri" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
+                        @error('facilityTitle') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Keterangan Singkat</label>
+                        <textarea wire:model="facilityCaption" rows="2" maxlength="200" placeholder="Contoh: Kapasitas besar, hemat listrik, dan aman untuk semua bahan." class="w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"></textarea>
+                        @error('facilityCaption') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Foto Fasilitas</label>
+                        <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3">
+                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                <div class="grid h-32 w-full shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white sm:h-24 sm:w-32">
+                                    @if ($facilityImage)
+                                        <img src="{{ $facilityImage->temporaryUrl() }}" alt="Pratinjau foto fasilitas" class="h-full w-full object-cover">
+                                    @elseif ($existingFacilityImagePath && ! $removeFacilityImage)
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existingFacilityImagePath) }}" alt="Foto fasilitas" class="h-full w-full object-cover">
+                                    @else
+                                        <div class="text-center text-slate-300">
+                                            <svg class="mx-auto h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 19"/></svg>
+                                            <p class="mt-1 text-[8px] font-bold">Belum ada foto</p>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <input type="file" wire:model="facilityImage" accept="image/png,image/jpeg,image/webp" class="block w-full text-[10px] font-semibold text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-[9px] file:font-extrabold file:text-white hover:file:bg-blue-700">
+                                    <p class="mt-1 text-[8px] leading-4 text-slate-400">JPG, PNG, atau WebP maks. 2 MB. Gunakan foto landscape agar tampilan galeri rapi.</p>
+                                    <div class="mt-1 flex flex-wrap items-center gap-2">
+                                        <span wire:loading wire:target="facilityImage" class="text-[8px] font-bold text-blue-600">Mengunggah...</span>
+                                        @if ($existingFacilityImagePath && ! $removeFacilityImage)
+                                            <button type="button" wire:click="$set('removeFacilityImage', true)" class="rounded-md bg-rose-50 px-2 py-1 text-[8px] font-extrabold text-rose-600">Hapus foto</button>
+                                        @elseif ($removeFacilityImage)
+                                            <button type="button" wire:click="$set('removeFacilityImage', false)" class="rounded-md bg-slate-100 px-2 py-1 text-[8px] font-extrabold text-slate-600">Batal hapus</button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @error('facilityImage') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                        <button type="button" wire:click="closeFacilityModal" class="rounded-lg border border-slate-200 px-4 py-2.5 text-[10px] font-extrabold text-slate-600">Batal</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveFacility,facilityImage" class="rounded-lg bg-blue-600 px-5 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60">{{ $editingFacilityId ? 'Simpan Perubahan' : 'Simpan Foto' }}</button>
                     </div>
                 </div>
             </form>

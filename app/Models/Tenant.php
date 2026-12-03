@@ -84,6 +84,11 @@ class Tenant extends Model
         return $this->hasMany(Service::class);
     }
 
+    public function facilities(): HasMany
+    {
+        return $this->hasMany(TenantFacility::class);
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
