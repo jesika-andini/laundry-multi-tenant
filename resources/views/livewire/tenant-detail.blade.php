@@ -227,16 +227,35 @@
                     <h2 class="text-xl font-extrabold tracking-tight text-slate-950">Lokasi &amp; Jangkauan Outlet</h2>
                     <p class="mt-1 text-xs text-slate-500">Outlet {{ $tenant->name }} siap melayani drop off langsung di {{ $tenant->address ?: 'lokasi outlet' }}.</p>
                     <div class="relative mt-4 h-64 overflow-hidden rounded-xl border border-slate-200 bg-[#eef3f1]">
-                        <div class="absolute inset-0 opacity-70" style="background-image:linear-gradient(#dbe7e3 1px,transparent 1px),linear-gradient(90deg,#dbe7e3 1px,transparent 1px);background-size:48px 48px"></div>
-                        <div class="absolute left-[18%] top-[28%] h-24 w-40 rounded-lg bg-[#cfe3dc]"></div>
-                        <div class="absolute right-[12%] top-[18%] h-32 w-36 rounded-lg bg-[#d8e8e4]"></div>
-                        <div class="absolute bottom-[10%] left-[38%] h-20 w-52 rounded-lg bg-[#cfe3dc]"></div>
-                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                            <span class="mx-auto grid h-10 w-10 place-items-center rounded-full border-4 border-white bg-blue-600 text-white shadow-lg">
-                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                            </span>
-                            <span class="mt-1 inline-block rounded-md bg-white px-2 py-1 text-[10px] font-extrabold text-slate-700 shadow">{{ $tenant->name }}</span>
-                        </div>
+                        @if (filled($tenant->address))
+                            <iframe
+                                src="{{ $tenant->mapsEmbedUrl() }}"
+                                class="h-full w-full border-0"
+                                loading="lazy"
+                                allowfullscreen
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Lokasi {{ $tenant->name }}"
+                            ></iframe>
+                            <div class="pointer-events-none absolute left-3 top-3 max-w-[70%] rounded-lg bg-white/95 px-3 py-2 shadow-md ring-1 ring-slate-200">
+                                <p class="text-[10px] font-extrabold text-slate-800">{{ $tenant->name }}</p>
+                                <p class="mt-0.5 line-clamp-1 text-[9px] font-semibold text-slate-500">{{ $tenant->address }}</p>
+                            </div>
+                            <a href="{{ $tenant->mapsSearchUrl() }}" target="_blank" rel="noopener noreferrer" class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-[9px] font-extrabold text-blue-700 shadow-md ring-1 ring-slate-200 transition hover:bg-white">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                Buka Google Maps
+                            </a>
+                        @else
+                            <div class="absolute inset-0 opacity-70" style="background-image:linear-gradient(#dbe7e3 1px,transparent 1px),linear-gradient(90deg,#dbe7e3 1px,transparent 1px);background-size:48px 48px"></div>
+                            <div class="absolute left-[18%] top-[28%] h-24 w-40 rounded-lg bg-[#cfe3dc]"></div>
+                            <div class="absolute right-[12%] top-[18%] h-32 w-36 rounded-lg bg-[#d8e8e4]"></div>
+                            <div class="absolute bottom-[10%] left-[38%] h-20 w-52 rounded-lg bg-[#cfe3dc]"></div>
+                            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+                                <span class="mx-auto grid h-10 w-10 place-items-center rounded-full border-4 border-white bg-blue-600 text-white shadow-lg">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                </span>
+                                <span class="mt-1 inline-block rounded-md bg-white px-2 py-1 text-[10px] font-extrabold text-slate-700 shadow">{{ $tenant->name }}</span>
+                            </div>
+                        @endif
                     </div>
                 </section>
             </div>

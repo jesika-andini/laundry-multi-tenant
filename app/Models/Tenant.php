@@ -74,6 +74,21 @@ class Tenant extends Model
             : null;
     }
 
+    public function mapsQuery(): string
+    {
+        return trim((string) ($this->address ?: $this->name));
+    }
+
+    public function mapsSearchUrl(): string
+    {
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->mapsQuery());
+    }
+
+    public function mapsEmbedUrl(): string
+    {
+        return 'https://www.google.com/maps?q='.rawurlencode($this->mapsQuery()).'&z=15&output=embed';
+    }
+
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
