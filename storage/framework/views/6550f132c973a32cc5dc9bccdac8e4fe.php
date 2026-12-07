@@ -1,20 +1,20 @@
 <?php if (isset($component)) { $__componentOriginalc8c9fd5d7827a77a31381de67195f0c3 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalc8c9fd5d7827a77a31381de67195f0c3 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.layouts.admin','data' => ['title' => 'Tambah Akun Admin Laundry']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.layouts.admin','data' => ['title' => 'Tambah Akun Login Tenant']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('layouts.admin'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['title' => 'Tambah Akun Admin Laundry']); ?>
+<?php $component->withAttributes(['title' => 'Tambah Akun Login Tenant']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
     <div class="mx-auto max-w-2xl">
         <div class="mb-5">
-            <a href="<?php echo e(route('admin.tenant-admins.index')); ?>" class="text-[10px] font-extrabold text-teal-700">&larr; Kembali ke Akun Admin</a>
-            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Tambah Akun Admin Laundry</h1>
-            <p class="mt-1 text-[11px] text-slate-500">Buat akun pengelola untuk salah satu tenant LaundryMap.</p>
+            <a href="<?php echo e(route('admin.tenant-admins.index')); ?>" class="text-[10px] font-extrabold text-teal-700">&larr; Kembali ke Akun Login Tenant</a>
+            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Tambah Akun Login Tenant</h1>
+            <p class="mt-1 text-[11px] text-slate-500">Buat email/username dan password pengelola untuk salah satu tenant LaundryMap.</p>
         </div>
 
         <form method="POST" action="<?php echo e(route('admin.tenant-admins.store')); ?>" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -38,7 +38,7 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                     <select id="tenant_id" name="tenant_id" required class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[11px] font-bold text-slate-700 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100">
                         <option value="">Pilih tenant</option>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $tenants; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tenant): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                            <option value="<?php echo e($tenant->id); ?>" <?php if((string) old('tenant_id') === (string) $tenant->id): echo 'selected'; endif; ?>><?php echo e($tenant->name); ?> (<?php echo e($tenant->status); ?>)</option>
+                            <option value="<?php echo e($tenant->id); ?>" <?php if((string) old('tenant_id', $defaultTenantId ?: '') === (string) $tenant->id): echo 'selected'; endif; ?>><?php echo e($tenant->name); ?> (<?php echo e($tenant->status); ?>)</option>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </select>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['tenant_id'];
@@ -54,8 +54,9 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="email" class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Email</label>
-                    <input id="email" type="email" name="email" value="<?php echo e(old('email')); ?>" required maxlength="255" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100">
+                    <label for="email" class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Email / Username Login</label>
+                    <input id="email" type="email" name="email" value="<?php echo e(old('email')); ?>" required maxlength="255" placeholder="admin@laundry.com" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100">
+                    <p class="mt-1 text-[8px] font-semibold text-slate-400">Email ini dipakai untuk login ke panel tenant.</p>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['email'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

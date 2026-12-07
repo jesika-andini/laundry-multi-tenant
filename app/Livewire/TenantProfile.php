@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -37,6 +38,12 @@ class TenantProfile extends Component
 
     public string $feedback = '';
 
+    public string $photoFeedback = '';
+
+    public $profilePhoto = null;
+
+    public ?string $existingProfilePhotoPath = null;
+
     public function mount(): void
     {
         $tenant = $this->tenant();
@@ -48,6 +55,58 @@ class TenantProfile extends Component
         $this->address = (string) ($tenant->address ?? '');
         $this->description = (string) ($tenant->description ?? '');
         $this->existingImagePath = $tenant->image_path;
+        $this->existingProfilePhotoPath = $this->user()->profile_photo_path;
+    }
+
+    public function updateProfilePhoto(): void
+    {
+        $user = $this->user();
+
+        $this->validate([
+            'profilePhoto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ], [
+            'profilePhoto.required' => 'Pilih foto profil terlebih dahulu.',
+            'profilePhoto.image' => 'File harus berupa gambar.',
+            'profilePhoto.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
+            'profilePhoto.max' => 'Ukuran foto maksimal 4 MB.',
+        ]);
+
+        $oldPhotoPath = $user->profile_photo_path;
+        $newPhotoPath = $this->profilePhoto->store('profile-photos', 'public');
+
+        try {
+            $user->update(['profile_photo_path' => $newPhotoPath]);
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($newPhotoPath);
+
+            throw $e;
+        }
+
+        if ($oldPhotoPath && $oldPhotoPath !== $newPhotoPath) {
+            Storage::disk('public')->delete($oldPhotoPath);
+        }
+
+        $this->existingProfilePhotoPath = $newPhotoPath;
+        $this->profilePhoto = null;
+        $this->photoFeedback = 'Foto profil berhasil diperbarui.';
+        $this->resetValidation();
+    }
+
+    public function removeProfilePhoto(): void
+    {
+        $user = $this->user();
+
+        $oldPhotoPath = $user->profile_photo_path;
+
+        if ($oldPhotoPath) {
+            $user->update(['profile_photo_path' => null]);
+            Storage::disk('public')->delete($oldPhotoPath);
+        }
+
+        $this->existingProfilePhotoPath = null;
+        $this->profilePhoto = null;
+        $this->photoFeedback = 'Foto profil berhasil dihapus.';
+        $this->resetValidation();
     }
 
     public function save(): void
@@ -114,6 +173,15 @@ class TenantProfile extends Component
         return view('livewire.tenant-profile', [
             'tenant' => $this->tenant(),
         ]);
+    }
+
+    private function user(): User
+    {
+        $user = Auth::user();
+
+        abort_unless($user instanceof User, 403);
+
+        return $user;
     }
 
     private function tenant(): Tenant

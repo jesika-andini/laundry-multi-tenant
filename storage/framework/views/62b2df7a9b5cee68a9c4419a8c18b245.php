@@ -1,20 +1,20 @@
 <?php if (isset($component)) { $__componentOriginalc8c9fd5d7827a77a31381de67195f0c3 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalc8c9fd5d7827a77a31381de67195f0c3 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.layouts.admin','data' => ['title' => 'Edit Akun Admin Laundry']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.layouts.admin','data' => ['title' => 'Edit Akun Login Tenant']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('layouts.admin'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['title' => 'Edit Akun Admin Laundry']); ?>
+<?php $component->withAttributes(['title' => 'Edit Akun Login Tenant']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
     <div class="mx-auto max-w-2xl">
         <div class="mb-5">
-            <a href="<?php echo e(route('admin.tenant-admins.index')); ?>" class="text-[10px] font-extrabold text-teal-700">&larr; Kembali ke Akun Admin</a>
-            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Edit Akun Admin Laundry</h1>
-            <p class="mt-1 text-[11px] text-slate-500">Perbarui identitas atau tenant untuk akun <?php echo e($user->name); ?>.</p>
+            <a href="<?php echo e(route('admin.tenant-admins.index')); ?>" class="text-[10px] font-extrabold text-teal-700">&larr; Kembali ke Akun Login Tenant</a>
+            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Edit Akun Login Tenant</h1>
+            <p class="mt-1 text-[11px] text-slate-500">Perbarui email/username, tenant, atau password untuk akun <?php echo e($user->name); ?>.</p>
         </div>
 
         <form method="POST" action="<?php echo e(route('admin.tenant-admins.update', $user->id)); ?>" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -54,8 +54,9 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="email" class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Email</label>
+                    <label for="email" class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Email / Username Login</label>
                     <input id="email" type="email" name="email" value="<?php echo e(old('email', $user->email)); ?>" required maxlength="255" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100">
+                    <p class="mt-1 text-[8px] font-semibold text-slate-400">Email ini dipakai untuk login ke panel tenant.</p>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['email'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

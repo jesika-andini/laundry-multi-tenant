@@ -126,7 +126,7 @@
 
             <div class="summary">
                 <div><span>Subtotal</span><span>Rp{{ number_format($subtotal, 0, ',', '.') }}</span></div>
-                @if ((float) ($order->platform_fee ?? 0) > 0)
+                @if ((float) ($order->platform_fee ?? 0) > 0 && (float) ($order->total_price ?? 0) > $subtotal + 0.01)
                     <div><span>Biaya layanan platform</span><span>Rp{{ number_format((float) $order->platform_fee, 0, ',', '.') }}</span></div>
                 @endif
                 <div class="total"><span>Total</span><span>Rp{{ number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.') }}</span></div>

@@ -1,9 +1,9 @@
-<x-layouts.admin title="Edit Akun Admin Laundry">
+<x-layouts.admin title="Edit Akun Login Tenant">
     <div class="mx-auto max-w-2xl">
         <div class="mb-5">
-            <a href="{{ route('admin.tenant-admins.index') }}" class="text-[10px] font-extrabold text-teal-700">&larr; Kembali ke Akun Admin</a>
-            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Edit Akun Admin Laundry</h1>
-            <p class="mt-1 text-[11px] text-slate-500">Perbarui identitas atau tenant untuk akun {{ $user->name }}.</p>
+            <a href="{{ route('admin.tenant-admins.index') }}" class="text-[10px] font-extrabold text-teal-700">&larr; Kembali ke Akun Login Tenant</a>
+            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Edit Akun Login Tenant</h1>
+            <p class="mt-1 text-[11px] text-slate-500">Perbarui email/username, tenant, atau password untuk akun {{ $user->name }}.</p>
         </div>
 
         <form method="POST" action="{{ route('admin.tenant-admins.update', $user->id) }}" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -29,8 +29,9 @@
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="email" class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Email</label>
+                    <label for="email" class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Email / Username Login</label>
                     <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" required maxlength="255" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100">
+                    <p class="mt-1 text-[8px] font-semibold text-slate-400">Email ini dipakai untuk login ke panel tenant.</p>
                     @error('email') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>

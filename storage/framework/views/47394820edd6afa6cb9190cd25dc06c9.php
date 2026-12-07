@@ -126,7 +126,7 @@
 
             <div class="summary">
                 <div><span>Subtotal</span><span>Rp<?php echo e(number_format($subtotal, 0, ',', '.')); ?></span></div>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if((float) ($order->platform_fee ?? 0) > 0): ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if((float) ($order->platform_fee ?? 0) > 0 && (float) ($order->total_price ?? 0) > $subtotal + 0.01): ?>
                     <div><span>Biaya layanan platform</span><span>Rp<?php echo e(number_format((float) $order->platform_fee, 0, ',', '.')); ?></span></div>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <div class="total"><span>Total</span><span>Rp<?php echo e(number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.')); ?></span></div>

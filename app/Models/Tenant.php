@@ -94,6 +94,12 @@ class Tenant extends Model
         return $this->hasMany(User::class);
     }
 
+    public function adminUsers(): HasMany
+    {
+        return $this->hasMany(User::class)
+            ->whereIn('role', ['tenant_admin', 'tenant']);
+    }
+
     public function services(): HasMany
     {
         return $this->hasMany(Service::class);

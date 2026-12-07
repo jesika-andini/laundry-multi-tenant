@@ -11,6 +11,8 @@ class Order extends Model
 {
     use BelongsToTenant;
 
+    public const PLATFORM_FEE = 1000.0;
+
     protected $fillable = [
         'tenant_id',
         'customer_id',

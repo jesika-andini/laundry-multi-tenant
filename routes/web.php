@@ -5,6 +5,7 @@ use App\Livewire\Checkout;
 use App\Livewire\CustomerHelp;
 use App\Livewire\CustomerLogin;
 use App\Livewire\CustomerOrders;
+use App\Livewire\CustomerProfile;
 use App\Livewire\CustomerRegister;
 use App\Livewire\LaundrySearch;
 use App\Livewire\OrderTracking;
@@ -27,6 +28,11 @@ Route::get('/laundry/{tenant}', TenantDetail::class)->name('customer.tenant.show
 Route::get('/checkout/{tenant}', Checkout::class)
     ->middleware('auth')
     ->name('customer.checkout');
+
+// Profil akun pelanggan.
+Route::get('/profil', CustomerProfile::class)
+    ->middleware('auth')
+    ->name('customer.profile');
 
 // Daftar pesanan pelanggan dan pelacakan status pesanan.
 Route::get('/pesanan', CustomerOrders::class)

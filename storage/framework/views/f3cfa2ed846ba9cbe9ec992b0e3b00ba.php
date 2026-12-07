@@ -148,6 +148,18 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                 </div>
             </section>
 
+            <?php echo $__env->make('partials.profile-photo-cropper', [
+                'photo' => $profilePhoto,
+                'existingPhotoPath' => $existingProfilePhotoPath,
+                'feedback' => $photoFeedback,
+                'title' => 'Foto Profil Akun',
+                'description' => 'Foto admin tenant yang tampil di header portal. Berbeda dari foto outlet/fasilitas.',
+                'initial' => mb_substr($tenant->name, 0, 1),
+                'saveAction' => 'updateProfilePhoto',
+                'removeAction' => 'removeProfilePhoto',
+                'photoProperty' => 'profilePhoto',
+            ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
             <section class="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 shadow-sm">
                 <p class="text-[9px] font-extrabold uppercase tracking-wide text-blue-700">Ringkasan Profil</p>
                 <div class="mt-3 space-y-2 text-[10px]">

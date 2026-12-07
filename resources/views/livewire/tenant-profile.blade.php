@@ -99,6 +99,18 @@
                 </div>
             </section>
 
+            @include('partials.profile-photo-cropper', [
+                'photo' => $profilePhoto,
+                'existingPhotoPath' => $existingProfilePhotoPath,
+                'feedback' => $photoFeedback,
+                'title' => 'Foto Profil Akun',
+                'description' => 'Foto admin tenant yang tampil di header portal. Berbeda dari foto outlet/fasilitas.',
+                'initial' => mb_substr($tenant->name, 0, 1),
+                'saveAction' => 'updateProfilePhoto',
+                'removeAction' => 'removeProfilePhoto',
+                'photoProperty' => 'profilePhoto',
+            ])
+
             <section class="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 shadow-sm">
                 <p class="text-[9px] font-extrabold uppercase tracking-wide text-blue-700">Ringkasan Profil</p>
                 <div class="mt-3 space-y-2 text-[10px]">

@@ -46,7 +46,9 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $service = Service::where('id', $validated['service_id'])
+        $service = Service::query()
+            ->withoutGlobalScope('tenant')
+            ->where('id', $validated['service_id'])
             ->where('tenant_id', $tenant->id)
             ->where('status', 'Aktif')
             ->first();
@@ -79,7 +81,7 @@ class OrderController extends Controller
                 'service_id' => $service->id,
                 'order_code' => 'ORD-' . now()->format('ymdHis') . Str::upper(Str::random(6)),
                 'weight' => $validated['weight'],
-                'total' => $total,
+                'total_price' => $total,
                 'payment_method' => strtoupper($validated['payment_method'] ?? 'qris'),
                 'payment_status' => 'Menunggu Pembayaran',
                 'status' => $status,
@@ -89,7 +91,7 @@ class OrderController extends Controller
                 'courier' => null,
                 'delivery_fee' => 0,
                 'discount' => 0,
-                'platform_fee' => 0,
+                'platform_fee' => Order::PLATFORM_FEE,
                 'voucher_code' => null,
             ]);
 

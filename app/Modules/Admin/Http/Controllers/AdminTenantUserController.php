@@ -38,7 +38,7 @@ class AdminTenantUserController extends Controller
     /**
      * Menampilkan form tambah akun.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
         Gate::authorize('create', User::class);
 
@@ -46,9 +46,11 @@ class AdminTenantUserController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'status']);
 
+        $defaultTenantId = (int) $request->integer('tenant_id');
+
         return view(
             'admin::tenant-admins.create',
-            compact('tenants')
+            compact('tenants', 'defaultTenantId')
         );
     }
 
@@ -77,7 +79,7 @@ class AdminTenantUserController extends Controller
 
         return redirect()
             ->route('admin.tenant-admins.index')
-            ->with('success', 'Akun Admin Laundry berhasil dibuat.');
+            ->with('success', 'Akun login tenant berhasil dibuat.');
     }
 
     /**
@@ -118,7 +120,7 @@ class AdminTenantUserController extends Controller
 
         return redirect()
             ->route('admin.tenant-admins.index')
-            ->with('success', 'Data akun Admin Laundry berhasil diperbarui.');
+            ->with('success', 'Data akun login tenant berhasil diperbarui.');
     }
 
     /**
@@ -145,8 +147,8 @@ class AdminTenantUserController extends Controller
         });
 
         $message = $data['status'] === 'Aktif'
-            ? 'Akun Admin Laundry berhasil diaktifkan.'
-            : 'Akun Admin Laundry berhasil dinonaktifkan.';
+            ? 'Akun login tenant berhasil diaktifkan.'
+            : 'Akun login tenant berhasil dinonaktifkan.';
 
         return redirect()
             ->route('admin.tenant-admins.index')

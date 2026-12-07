@@ -73,14 +73,14 @@
         <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Total Pendapatan (Bulan Ini)</p>
+                    <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Omzet Bulan Ini</p>
                     <p class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-950">Rp{{ number_format($revenueThisMonth, 0, ',', '.') }}</p>
                 </div>
                 <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
                 </span>
             </div>
-            <p class="mt-3 text-[9px] font-bold text-violet-600">Net setelah fee platform 5%: Rp{{ number_format($netRevenue, 0, ',', '.') }}</p>
+            <p class="mt-3 text-[9px] font-bold text-violet-600">Net setelah fee platform Rp{{ number_format($platformFeeThisMonth, 0, ',', '.') }}: Rp{{ number_format($netRevenue, 0, ',', '.') }}</p>
         </div>
     </section>
 

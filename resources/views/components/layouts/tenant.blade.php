@@ -130,7 +130,11 @@
                         </a>
                         <details class="group relative">
                             <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2 [&::-webkit-details-marker]:hidden">
-                                <span class="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-[10px] font-bold uppercase text-white">{{ mb_substr($portalUser?->name ?? 'T', 0, 1) }}</span>
+                                @if ($portalUser?->profilePhotoUrl())
+                                    <img src="{{ $portalUser->profilePhotoUrl() }}" alt="Foto profil {{ $portalUser->name }}" class="h-7 w-7 rounded-full object-cover">
+                                @else
+                                    <span class="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-[10px] font-bold uppercase text-white">{{ mb_substr($portalUser?->name ?? 'T', 0, 1) }}</span>
+                                @endif
                                 <span class="hidden text-left sm:block">
                                     <span class="block max-w-[9rem] truncate text-[10px] font-extrabold leading-tight text-slate-800">{{ $portalUser?->name }}</span>
                                     <span class="block text-[8px] leading-tight text-slate-400">Admin Tenant</span>

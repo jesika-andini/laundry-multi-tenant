@@ -1,14 +1,14 @@
 
 <?php if (isset($component)) { $__componentOriginalc8c9fd5d7827a77a31381de67195f0c3 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalc8c9fd5d7827a77a31381de67195f0c3 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.layouts.admin','data' => ['title' => 'Akun Admin Laundry']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.layouts.admin','data' => ['title' => 'Akun Login Tenant']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('layouts.admin'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['title' => 'Akun Admin Laundry']); ?>
+<?php $component->withAttributes(['title' => 'Akun Login Tenant']); ?>
 <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 
@@ -16,11 +16,11 @@
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold sm:text-3xl">
-                Akun Admin Laundry
+                Akun Login Tenant
             </h1>
 
             <p class="mt-2 text-slate-500">
-                Kelola akun administrator untuk masing-masing usaha laundry.
+                Kelola email/username dan password akun pengelola untuk masing-masing tenant laundry.
             </p>
         </div>
 
@@ -28,7 +28,7 @@
             href="<?php echo e(route('admin.tenant-admins.create')); ?>"
             class="rounded-lg bg-teal-700 px-5 py-3 font-semibold text-white hover:bg-teal-800"
         >
-            + Tambah Akun Admin
+            + Tambah Akun Login
         </a>
     </div>
 
@@ -58,7 +58,7 @@
 
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-sm text-slate-500">
-                Total Akun Admin
+                Total Akun Login
             </p>
 
             <p class="mt-2 text-3xl font-bold text-slate-900">
@@ -85,7 +85,7 @@
 
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-lg font-semibold">
-                Daftar Admin Laundry
+                Daftar Akun Login Tenant
             </h2>
 
             <p class="text-sm text-slate-500">
@@ -261,10 +261,10 @@
                                 colspan="6"
                                 class="px-4 py-12 text-center text-slate-500"
                             >
-                                Belum ada akun Admin Laundry.
+                                Belum ada akun login tenant.
 
                                 <div class="mt-2">
-                                    Klik tombol Tambah Akun Admin untuk membuat akun baru.
+                                    Klik tombol Tambah Akun Login untuk membuat akun baru.
                                 </div>
                             </td>
                         </tr>

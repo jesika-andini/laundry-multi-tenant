@@ -144,7 +144,7 @@
                         <dl class="mt-4 space-y-2 border-t border-dashed border-slate-200 pt-3 text-[11px]">
                             @php $subtotal = (float) ($order->service?->price ?? 0) * (float) $order->weight; @endphp
                             <div class="flex justify-between gap-3"><dt class="text-slate-500">Subtotal cucian</dt><dd class="font-bold text-slate-800">Rp{{ number_format($subtotal, 0, ',', '.') }}</dd></div>
-                            @if ((float) ($order->platform_fee ?? 0) > 0)
+                            @if ((float) ($order->platform_fee ?? 0) > 0 && (float) ($order->total_price ?? 0) > $subtotal + 0.01)
                                 <div class="flex justify-between gap-3"><dt class="text-slate-500">Biaya layanan platform</dt><dd class="font-bold text-slate-800">Rp{{ number_format((float) $order->platform_fee, 0, ',', '.') }}</dd></div>
                             @endif
                             <div class="flex items-baseline justify-between gap-3 border-t border-slate-200 pt-3">

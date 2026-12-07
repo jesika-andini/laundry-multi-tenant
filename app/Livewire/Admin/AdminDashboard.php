@@ -30,23 +30,23 @@ class AdminDashboard extends Component
         $pendingTenants = (clone $tenantBase)->where('status', 'Pending')->count();
         $inactiveTenants = (clone $tenantBase)->where('status', 'Nonaktif')->count();
 
-        $revenueThisMonth = (float) (clone $orderBase)
+        $commissionThisMonth = (float) (clone $orderBase)
             ->where('status', 'Selesai')
             ->whereBetween('updated_at', [$monthStart, $monthEnd])
-            ->sum('total_price');
+            ->sum('platform_fee');
 
-        $revenuePreviousMonth = (float) (clone $orderBase)
+        $commissionPreviousMonth = (float) (clone $orderBase)
             ->where('status', 'Selesai')
             ->whereBetween('updated_at', [$previousMonthStart, $previousMonthEnd])
-            ->sum('total_price');
+            ->sum('platform_fee');
 
-        $revenueGrowth = $revenuePreviousMonth > 0
-            ? (int) round((($revenueThisMonth - $revenuePreviousMonth) / $revenuePreviousMonth) * 100)
-            : ($revenueThisMonth > 0 ? 100 : 0);
+        $commissionGrowth = $commissionPreviousMonth > 0
+            ? (int) round((($commissionThisMonth - $commissionPreviousMonth) / $commissionPreviousMonth) * 100)
+            : ($commissionThisMonth > 0 ? 100 : 0);
 
-        $totalRevenue = (float) (clone $orderBase)
+        $totalCommission = (float) (clone $orderBase)
             ->where('status', 'Selesai')
-            ->sum('total_price');
+            ->sum('platform_fee');
 
         $ordersThisMonth = (clone $orderBase)
             ->whereBetween('created_at', [$monthStart, $monthEnd])
@@ -131,10 +131,10 @@ class AdminDashboard extends Component
             'activeTenants' => $activeTenants,
             'pendingTenants' => $pendingTenants,
             'inactiveTenants' => $inactiveTenants,
-            'revenueThisMonth' => $revenueThisMonth,
-            'revenuePreviousMonth' => $revenuePreviousMonth,
-            'revenueGrowth' => $revenueGrowth,
-            'totalRevenue' => $totalRevenue,
+            'commissionThisMonth' => $commissionThisMonth,
+            'commissionPreviousMonth' => $commissionPreviousMonth,
+            'commissionGrowth' => $commissionGrowth,
+            'totalCommission' => $totalCommission,
             'ordersThisMonth' => $ordersThisMonth,
             'activeOrders' => $activeOrders,
             'openComplaints' => $openComplaints,

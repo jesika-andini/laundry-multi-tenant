@@ -63,6 +63,7 @@
                                 'Nonaktif' => 'bg-rose-100 text-rose-700',
                                 default => 'bg-amber-100 text-amber-700',
                             };
+                            $tenantAdmin = $tenant->adminUsers->first();
                         ?>
                         <tr <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'tenant-row-'.e($tenant->id).''; ?>wire:key="tenant-row-<?php echo e($tenant->id); ?>" class="align-top transition hover:bg-slate-50/60">
                             <td class="px-4 py-4">
@@ -71,6 +72,10 @@
                                     <div class="min-w-0">
                                         <p class="text-[10px] font-extrabold text-slate-900"><?php echo e($tenant->name); ?></p>
                                         <p class="mt-0.5 text-[9px] text-slate-400">ID <?php echo e($tenant->id); ?> &middot; <?php echo e($tenant->owner ?: 'Pemilik belum diisi'); ?></p>
+                                        <p class="mt-1 text-[8px] font-semibold <?php echo e($tenantAdmin ? 'text-teal-600' : 'text-amber-600'); ?>">
+                                            <?php echo e($tenantAdmin ? 'Login: '.$tenantAdmin->email : 'Akun login belum dibuat'); ?>
+
+                                        </p>
                                         <p class="mt-1 text-[8px] text-slate-400 md:hidden"><?php echo e($tenant->phone ?: '-'); ?> &middot; <?php echo e($tenant->address ?: '-'); ?></p>
                                     </div>
                                 </div>
@@ -96,6 +101,11 @@
                             </td>
                             <td class="px-4 py-4 text-right">
                                 <div class="flex flex-wrap justify-end gap-2">
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($tenantAdmin): ?>
+                                        <a href="<?php echo e(route('admin.tenant-admins.edit', $tenantAdmin->id)); ?>" class="rounded-lg bg-teal-50 px-3 py-2 text-[9px] font-extrabold text-teal-700 transition hover:bg-teal-100">Akun</a>
+                                    <?php else: ?>
+                                        <a href="<?php echo e(route('admin.tenant-admins.create', ['tenant_id' => $tenant->id])); ?>" class="rounded-lg bg-amber-50 px-3 py-2 text-[9px] font-extrabold text-amber-700 transition hover:bg-amber-100">+ Akun</a>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     <button type="button" wire:click="openEdit(<?php echo e($tenant->id); ?>)" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[9px] font-extrabold text-slate-600 transition hover:border-teal-200 hover:text-teal-700">Edit</button>
                                     <button type="button" wire:click="toggleStatus(<?php echo e($tenant->id); ?>)" class="rounded-lg px-3 py-2 text-[9px] font-extrabold transition <?php echo e($tenant->status === 'Aktif' ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'); ?>"><?php echo e($tenant->status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'); ?></button>
                                 </div>
@@ -236,6 +246,18 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
+
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($editingTenantId): ?>
+                        <div class="rounded-xl border border-teal-100 bg-teal-50/70 px-3.5 py-3">
+                            <p class="text-[9px] font-extrabold uppercase tracking-wide text-teal-700">Akun Login Tenant</p>
+                            <p class="mt-1 text-[9px] leading-4 text-slate-500">Email/username dan password akun pengelola tenant dikelola terpisah dari data outlet.</p>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($editingAdminId): ?>
+                                <a href="<?php echo e(route('admin.tenant-admins.edit', $editingAdminId)); ?>" class="mt-2 inline-flex items-center gap-1 text-[9px] font-extrabold text-teal-700 hover:underline">Ubah email/username atau password &rarr;</a>
+                            <?php else: ?>
+                                <a href="<?php echo e(route('admin.tenant-admins.create', ['tenant_id' => $editingTenantId])); ?>" class="mt-2 inline-flex items-center gap-1 text-[9px] font-extrabold text-amber-700 hover:underline">Buat akun login tenant &rarr;</a>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        </div>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
                         <button type="button" wire:click="closeModal" class="rounded-lg border border-slate-200 px-4 py-2.5 text-[10px] font-extrabold text-slate-600">Batal</button>

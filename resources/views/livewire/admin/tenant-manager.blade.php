@@ -63,6 +63,7 @@
                                 'Nonaktif' => 'bg-rose-100 text-rose-700',
                                 default => 'bg-amber-100 text-amber-700',
                             };
+                            $tenantAdmin = $tenant->adminUsers->first();
                         @endphp
                         <tr wire:key="tenant-row-{{ $tenant->id }}" class="align-top transition hover:bg-slate-50/60">
                             <td class="px-4 py-4">
@@ -71,6 +72,9 @@
                                     <div class="min-w-0">
                                         <p class="text-[10px] font-extrabold text-slate-900">{{ $tenant->name }}</p>
                                         <p class="mt-0.5 text-[9px] text-slate-400">ID {{ $tenant->id }} &middot; {{ $tenant->owner ?: 'Pemilik belum diisi' }}</p>
+                                        <p class="mt-1 text-[8px] font-semibold {{ $tenantAdmin ? 'text-teal-600' : 'text-amber-600' }}">
+                                            {{ $tenantAdmin ? 'Login: '.$tenantAdmin->email : 'Akun login belum dibuat' }}
+                                        </p>
                                         <p class="mt-1 text-[8px] text-slate-400 md:hidden">{{ $tenant->phone ?: '-' }} &middot; {{ $tenant->address ?: '-' }}</p>
                                     </div>
                                 </div>
@@ -96,6 +100,11 @@
                             </td>
                             <td class="px-4 py-4 text-right">
                                 <div class="flex flex-wrap justify-end gap-2">
+                                    @if ($tenantAdmin)
+                                        <a href="{{ route('admin.tenant-admins.edit', $tenantAdmin->id) }}" class="rounded-lg bg-teal-50 px-3 py-2 text-[9px] font-extrabold text-teal-700 transition hover:bg-teal-100">Akun</a>
+                                    @else
+                                        <a href="{{ route('admin.tenant-admins.create', ['tenant_id' => $tenant->id]) }}" class="rounded-lg bg-amber-50 px-3 py-2 text-[9px] font-extrabold text-amber-700 transition hover:bg-amber-100">+ Akun</a>
+                                    @endif
                                     <button type="button" wire:click="openEdit({{ $tenant->id }})" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[9px] font-extrabold text-slate-600 transition hover:border-teal-200 hover:text-teal-700">Edit</button>
                                     <button type="button" wire:click="toggleStatus({{ $tenant->id }})" class="rounded-lg px-3 py-2 text-[9px] font-extrabold transition {{ $tenant->status === 'Aktif' ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' }}">{{ $tenant->status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                 </div>
@@ -187,6 +196,18 @@
                         </select>
                         @error('status') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
                     </div>
+
+                    @if ($editingTenantId)
+                        <div class="rounded-xl border border-teal-100 bg-teal-50/70 px-3.5 py-3">
+                            <p class="text-[9px] font-extrabold uppercase tracking-wide text-teal-700">Akun Login Tenant</p>
+                            <p class="mt-1 text-[9px] leading-4 text-slate-500">Email/username dan password akun pengelola tenant dikelola terpisah dari data outlet.</p>
+                            @if ($editingAdminId)
+                                <a href="{{ route('admin.tenant-admins.edit', $editingAdminId) }}" class="mt-2 inline-flex items-center gap-1 text-[9px] font-extrabold text-teal-700 hover:underline">Ubah email/username atau password &rarr;</a>
+                            @else
+                                <a href="{{ route('admin.tenant-admins.create', ['tenant_id' => $editingTenantId]) }}" class="mt-2 inline-flex items-center gap-1 text-[9px] font-extrabold text-amber-700 hover:underline">Buat akun login tenant &rarr;</a>
+                            @endif
+                        </div>
+                    @endif
 
                     <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
                         <button type="button" wire:click="closeModal" class="rounded-lg border border-slate-200 px-4 py-2.5 text-[10px] font-extrabold text-slate-600">Batal</button>

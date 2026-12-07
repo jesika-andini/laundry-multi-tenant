@@ -82,7 +82,7 @@
                     </a>
                     <a href="{{ route('admin.tenant-admins.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[11px] font-bold transition {{ request()->routeIs('admin.tenant-admins.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-teal-700' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0"/><path d="M16 8h5M18.5 5.5v5"/></svg>
-                        Akun Admin Laundry
+                        Akun Login Tenant
                     </a>
                     <a href="{{ route('customer.home') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[11px] font-bold text-slate-600 transition hover:bg-slate-50 hover:text-teal-700">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>

@@ -17,7 +17,7 @@
 
     <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Omzet <?php echo e($selectedMonth->locale('id')->translatedFormat('F Y')); ?></p>
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Omzet Tenant <?php echo e($selectedMonth->locale('id')->translatedFormat('F Y')); ?></p>
             <p class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-950">Rp<?php echo e(number_format($selectedRevenue, 0, ',', '.')); ?></p>
             <p class="mt-3 text-[9px] font-bold <?php echo e($revenueGrowth >= 0 ? 'text-emerald-600' : 'text-rose-600'); ?>"><?php echo e($revenueGrowth >= 0 ? '+' : ''); ?><?php echo e($revenueGrowth); ?>% <span class="font-semibold text-slate-400">vs bulan lalu</span></p>
         </div>
@@ -35,9 +35,9 @@
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Total Omzet Platform</p>
-            <p class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-950">Rp<?php echo e(number_format($totalRevenue, 0, ',', '.')); ?></p>
-            <p class="mt-3 text-[9px] font-bold text-teal-600">fee platform bulan ini <span class="font-semibold text-slate-400">Rp<?php echo e(number_format($platformFee, 0, ',', '.')); ?></span></p>
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Komisi Platform (Bulan Ini)</p>
+            <p class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-950">Rp<?php echo e(number_format($platformFee, 0, ',', '.')); ?></p>
+            <p class="mt-3 text-[9px] font-bold text-teal-600">total komisi <span class="font-semibold text-slate-400">Rp<?php echo e(number_format($totalPlatformFee, 0, ',', '.')); ?></span></p>
         </div>
     </section>
 
@@ -80,15 +80,15 @@
                     <span class="text-[10px] font-extrabold text-slate-800"><?php echo e($monthStart->locale('id')->translatedFormat('d M')); ?> - <?php echo e($monthEnd->locale('id')->translatedFormat('d M Y')); ?></span>
                 </div>
                 <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-3">
-                    <span class="text-[9px] font-bold text-slate-500">Omzet kotor</span>
+                    <span class="text-[9px] font-bold text-slate-500">Omzet tenant</span>
                     <span class="text-[10px] font-extrabold text-slate-900">Rp<?php echo e(number_format($selectedRevenue, 0, ',', '.')); ?></span>
                 </div>
                 <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-3">
-                    <span class="text-[9px] font-bold text-slate-500">Total fee platform</span>
+                    <span class="text-[9px] font-bold text-slate-500">Komisi platform</span>
                     <span class="text-[10px] font-extrabold text-violet-700">Rp<?php echo e(number_format($platformFee, 0, ',', '.')); ?></span>
                 </div>
                 <div class="flex items-center justify-between rounded-xl border border-teal-100 bg-teal-50 px-3.5 py-3">
-                    <span class="text-[9px] font-extrabold text-teal-700">Pendapatan mitra</span>
+                    <span class="text-[9px] font-extrabold text-teal-700">Pendapatan bersih mitra</span>
                     <span class="text-[11px] font-extrabold text-teal-800">Rp<?php echo e(number_format(max(0, $selectedRevenue - $platformFee), 0, ',', '.')); ?></span>
                 </div>
             </div>

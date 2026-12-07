@@ -50,7 +50,6 @@
     @else
         @php
             $subtotal = $this->subtotal();
-            $platformFee = $this->platformFee();
             $total = $this->total();
             $unitLabel = $selectedService && strtolower($selectedService->unit) === 'kg' ? 'kg' : 'item';
             $weightLabel = rtrim(rtrim(number_format($weight, 2, ',', '.'), '0'), ',');
@@ -203,10 +202,6 @@
                                     <span class="shrink-0 font-extrabold text-slate-800">Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-3 text-slate-600">
-                                    <span class="flex items-center gap-1">Biaya Layanan Platform <span class="grid h-3 w-3 place-items-center rounded-full border border-slate-300 text-[7px]">i</span></span>
-                                    <span class="font-extrabold text-slate-800">Rp{{ number_format($platformFee, 0, ',', '.') }}</span>
-                                </div>
-                                <div class="flex items-center justify-between gap-3 text-slate-600">
                                     <span class="flex items-center gap-1"><span class="text-emerald-500">✓</span> Garansi Perlindungan Pakaian</span>
                                     <span class="font-extrabold text-emerald-600">GRATIS</span>
                                 </div>
@@ -220,6 +215,7 @@
                                     </div>
                                     <p class="text-2xl font-extrabold tracking-tight text-blue-700">Rp{{ number_format($total, 0, ',', '.') }}</p>
                                 </div>
+                                <p class="mt-2 text-[9px] font-semibold text-slate-400">Tidak ada biaya layanan tambahan untuk pelanggan. Biaya layanan platform ditanggung mitra.</p>
                             </div>
 
                             <p class="mt-4 text-[9px] font-extrabold uppercase tracking-[0.12em] text-slate-400">Metode Pembayaran</p>

@@ -70,9 +70,9 @@ class RevenueReport extends Component
             ->whereBetween('updated_at', [$monthStart, $monthEnd])
             ->sum('platform_fee');
 
-        $totalRevenue = (float) (clone $orderBase)
+        $totalPlatformFee = (float) (clone $orderBase)
             ->where('status', 'Selesai')
-            ->sum('total_price');
+            ->sum('platform_fee');
 
         $availableMonths = collect(range(0, 11))
             ->map(function (int $offset): array {
@@ -135,7 +135,7 @@ class RevenueReport extends Component
             'completedOrders' => $completedOrders,
             'averageOrder' => $averageOrder,
             'platformFee' => $platformFee,
-            'totalRevenue' => $totalRevenue,
+            'totalPlatformFee' => $totalPlatformFee,
             'availableMonths' => $availableMonths,
             'revenueTrend' => $revenueTrend,
             'maxTrendRevenue' => $maxTrendRevenue,

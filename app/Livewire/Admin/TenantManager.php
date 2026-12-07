@@ -26,6 +26,8 @@ class TenantManager extends Component
 
     public ?int $editingTenantId = null;
 
+    public ?int $editingAdminId = null;
+
     public string $name = '';
 
     public string $owner = '';
@@ -63,6 +65,7 @@ class TenantManager extends Component
 
         $this->resetValidation();
         $this->editingTenantId = null;
+        $this->editingAdminId = null;
         $this->name = '';
         $this->owner = '';
         $this->email = '';
@@ -82,6 +85,7 @@ class TenantManager extends Component
 
         $this->resetValidation();
         $this->editingTenantId = $tenant->id;
+        $this->editingAdminId = $tenant->adminUsers()->value('id');
         $this->name = (string) $tenant->name;
         $this->owner = (string) ($tenant->owner ?? '');
         $this->email = (string) ($tenant->email ?? '');
@@ -97,6 +101,7 @@ class TenantManager extends Component
     {
         $this->showModal = false;
         $this->editingTenantId = null;
+        $this->editingAdminId = null;
         $this->resetValidation();
     }
 
@@ -134,11 +139,12 @@ class TenantManager extends Component
             Gate::authorize('create', Tenant::class);
 
             Tenant::query()->create($data);
-            $this->feedback = 'Tenant baru berhasil ditambahkan.';
+            $this->feedback = 'Tenant baru berhasil ditambahkan. Buat akun login lewat tombol Akun pada tabel tenant.';
         }
 
         $this->showModal = false;
         $this->editingTenantId = null;
+        $this->editingAdminId = null;
         $this->resetValidation();
         $this->resetPage('tenantsPage');
     }
@@ -183,6 +189,7 @@ class TenantManager extends Component
                     ->withoutGlobalScope('tenant')
                     ->where('status', 'Selesai'),
             ], 'total_price')
+            ->with(['adminUsers' => fn ($query) => $query->orderBy('name')])
             ->orderByDesc('id')
             ->paginate(10, ['*'], 'tenantsPage');
 

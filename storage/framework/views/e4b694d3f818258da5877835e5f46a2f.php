@@ -6,11 +6,11 @@
                     <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>Ringkasan Platform
                 </p>
                 <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Selamat datang, <?php echo e(auth()->user()?->name); ?></h1>
-                <p class="mt-2 max-w-2xl text-[11px] leading-5 text-slate-300">Pantau performa seluruh tenant LaundryMap, omzet platform, pesanan aktif, dan komplain pelanggan dalam satu dashboard.</p>
+                <p class="mt-2 max-w-2xl text-[11px] leading-5 text-slate-300">Pantau performa seluruh tenant LaundryMap, komisi platform, pesanan aktif, dan komplain pelanggan dalam satu dashboard.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <a href="<?php echo e(route('admin.tenants.index')); ?>" class="rounded-lg bg-white px-4 py-2.5 text-[10px] font-extrabold text-slate-900 transition hover:bg-teal-50">Kelola Tenant</a>
-                <a href="<?php echo e(route('admin.revenue.index')); ?>" class="rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-white/20">Lihat Omzet</a>
+                <a href="<?php echo e(route('admin.revenue.index')); ?>" class="rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-white/20">Lihat Laporan</a>
             </div>
         </div>
     </section>
@@ -32,15 +32,15 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Omzet Bulan Ini</p>
-                    <p class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-950">Rp<?php echo e(number_format($revenueThisMonth, 0, ',', '.')); ?></p>
+                    <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Komisi Platform (Bulan Ini)</p>
+                    <p class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-950">Rp<?php echo e(number_format($commissionThisMonth, 0, ',', '.')); ?></p>
                 </div>
                 <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
                 </span>
             </div>
-            <p class="mt-3 text-[9px] font-bold <?php echo e($revenueGrowth >= 0 ? 'text-emerald-600' : 'text-rose-600'); ?>">
-                <?php echo e($revenueGrowth >= 0 ? '+' : ''); ?><?php echo e($revenueGrowth); ?>% <span class="font-semibold text-slate-400">vs bulan lalu &middot; total Rp<?php echo e(number_format($totalRevenue, 0, ',', '.')); ?></span>
+            <p class="mt-3 text-[9px] font-bold <?php echo e($commissionGrowth >= 0 ? 'text-emerald-600' : 'text-rose-600'); ?>">
+                <?php echo e($commissionGrowth >= 0 ? '+' : ''); ?><?php echo e($commissionGrowth); ?>% <span class="font-semibold text-slate-400">vs bulan lalu &middot; total Rp<?php echo e(number_format($totalCommission, 0, ',', '.')); ?></span>
             </p>
         </div>
 

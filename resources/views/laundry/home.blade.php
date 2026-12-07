@@ -102,16 +102,28 @@
                             <span class="absolute -right-1 -top-1 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">{{ $activeOrderCount }}</span>
                         @endif
                     </a>
-                    <details class="group relative">
-                        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2.5 transition hover:border-blue-200 [&::-webkit-details-marker]:hidden">
-                            <span class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold uppercase text-white">{{ mb_substr($user->name, 0, 1) }}</span>
-                            <span class="hidden text-left xl:block">
-                                <span class="block max-w-[7rem] truncate text-xs font-bold leading-tight text-slate-800">{{ $user->name }}</span>
-                                <span class="block text-[10px] leading-tight text-slate-400">{{ $roleSubtitle }}</span>
-                            </span>
-                            <svg class="h-4 w-4 text-slate-400 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                        </summary>
-                        <div class="absolute right-0 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10">
+                    <div class="relative">
+                        <div class="flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 pr-1.5 transition hover:border-blue-200">
+                            <a href="{{ route('customer.profile') }}" class="flex items-center gap-2 rounded-full" title="Buka profil saya">
+                                @if ($user->profilePhotoUrl())
+                                    <img src="{{ $user->profilePhotoUrl() }}" alt="Foto profil {{ $user->name }}" class="h-8 w-8 rounded-full object-cover">
+                                @else
+                                    <span class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold uppercase text-white">{{ mb_substr($user->name, 0, 1) }}</span>
+                                @endif
+                                <span class="hidden text-left xl:block">
+                                    <span class="block max-w-[7rem] truncate text-xs font-bold leading-tight text-slate-800">{{ $user->name }}</span>
+                                    <span class="block text-[10px] leading-tight text-slate-400">{{ $roleSubtitle }}</span>
+                                </span>
+                            </a>
+                            <button type="button" id="customer-user-menu-button" class="grid h-7 w-7 place-items-center rounded-full text-slate-400 transition hover:bg-slate-50 hover:text-blue-600" aria-label="Buka menu akun" aria-expanded="false">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                        </div>
+                        <div id="customer-user-menu-panel" class="absolute right-0 mt-2 hidden w-48 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10">
+                            <a href="{{ route('customer.profile') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+                                Profil Saya
+                            </a>
                             @if ($panelUrl)
                                 <a href="{{ $panelUrl }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600">
                                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -130,7 +142,7 @@
                                 </button>
                             </form>
                         </div>
-                    </details>
+                    </div>
                 @else
                     <a href="{{ route('customer.login') }}" class="hidden rounded-full px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600 sm:block">Masuk</a>
                     <a href="{{ route('customer.register') }}" class="rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 sm:px-5">Daftar</a>
@@ -150,6 +162,9 @@
                 <a href="{{ route('customer.services') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-50">Cari Laundry</a>
                 <a href="{{ auth()->check() ? route('customer.orders.index') : route('customer.login') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-50">Pesanan Saya</a>
                 <a href="{{ route('customer.help') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-50">Bantuan</a>
+                @auth
+                    <a href="{{ route('customer.profile') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-50 {{ request()->routeIs('customer.profile') ? 'bg-blue-50 text-blue-600' : '' }}">Profil Saya</a>
+                @endauth
                 @guest
                     <a href="{{ route('customer.login') }}" class="rounded-lg px-3 py-2.5 hover:bg-slate-50">Masuk</a>
                 @endguest
@@ -618,6 +633,30 @@
 
         mobileMenuButton?.addEventListener('click', () => {
             mobileMenu?.classList.toggle('hidden');
+        });
+
+        const userMenuButton = document.getElementById('customer-user-menu-button');
+        const userMenuPanel = document.getElementById('customer-user-menu-panel');
+
+        userMenuButton?.addEventListener('click', (event) => {
+            event.stopPropagation();
+
+            const isOpen = !userMenuPanel?.classList.contains('hidden');
+
+            userMenuPanel?.classList.toggle('hidden', isOpen);
+            userMenuButton?.setAttribute('aria-expanded', String(!isOpen));
+        });
+
+        document.addEventListener('click', (event) => {
+            if (
+                userMenuPanel
+                && !userMenuPanel.classList.contains('hidden')
+                && !userMenuPanel.contains(event.target)
+                && !userMenuButton?.contains(event.target)
+            ) {
+                userMenuPanel.classList.add('hidden');
+                userMenuButton?.setAttribute('aria-expanded', 'false');
+            }
         });
     </script>
 </body>

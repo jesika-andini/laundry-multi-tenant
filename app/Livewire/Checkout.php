@@ -116,7 +116,7 @@ class Checkout extends Component
 
         $subtotal = round((float) $service->price * $this->weight, 2);
         $platformFee = $this->platformFee();
-        $total = max(0, round($subtotal + $platformFee, 2));
+        $total = max(0, $subtotal);
 
         $orderCode = $this->generateOrderCode();
 
@@ -200,12 +200,12 @@ class Checkout extends Component
 
     public function platformFee(): float
     {
-        return 1000.0;
+        return Order::PLATFORM_FEE;
     }
 
     public function total(): float
     {
-        return max(0, round($this->subtotal() + $this->platformFee(), 2));
+        return max(0, $this->subtotal());
     }
 
     public function minimumWeight(): float

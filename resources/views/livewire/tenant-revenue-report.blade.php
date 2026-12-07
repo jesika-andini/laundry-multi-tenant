@@ -112,7 +112,7 @@
                     <span class="text-[10px] font-extrabold text-slate-900">Rp{{ number_format($selectedRevenue, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-3">
-                    <span class="text-[9px] font-bold text-slate-500">Fee platform</span>
+                    <span class="text-[9px] font-bold text-slate-500">Fee platform (Rp1.000/pesanan)</span>
                     <span class="text-[10px] font-extrabold text-violet-700">Rp{{ number_format($platformFee, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex items-center justify-between rounded-xl border border-blue-100 bg-blue-50 px-3.5 py-3">

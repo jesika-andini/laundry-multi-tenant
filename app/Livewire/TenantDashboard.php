@@ -122,6 +122,11 @@ class TenantDashboard extends Component
             ->whereBetween('updated_at', [$monthStart, $monthEnd])
             ->sum('total_price');
 
+        $platformFeeThisMonth = (float) (clone $base)
+            ->where('status', 'Selesai')
+            ->whereBetween('updated_at', [$monthStart, $monthEnd])
+            ->sum('platform_fee');
+
         $orders = (clone $base)
             ->with([
                 'customer',
@@ -151,7 +156,8 @@ class TenantDashboard extends Component
             'completedThisMonth' => $completedThisMonth,
             'completedGrowth' => $completedGrowth,
             'revenueThisMonth' => $revenueThisMonth,
-            'netRevenue' => $revenueThisMonth * 0.95,
+            'platformFeeThisMonth' => $platformFeeThisMonth,
+            'netRevenue' => max(0, $revenueThisMonth - $platformFeeThisMonth),
             'orders' => $orders,
             'allOrdersCount' => (clone $base)->count(),
             'confirmationOrdersCount' => (clone $base)->where('status', 'Menunggu Konfirmasi')->count(),
