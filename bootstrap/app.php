@@ -28,6 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request): string => route('customer.login')
         );
 
+        // Midtrans mengirim notifikasi server-to-server tanpa token CSRF.
+        $middleware->validateCsrfTokens(except: [
+            'pembayaran/midtrans/notifikasi',
+        ]);
+
         // Tenant context harus tersedia sebelum route model binding dijalankan.
         $middleware->prependToPriorityList(
             SubstituteBindings::class,

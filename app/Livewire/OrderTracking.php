@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Order;
+use App\Services\MidtransService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -16,6 +17,8 @@ class OrderTracking extends Component
 
     public bool $showDetail = false;
 
+    public string $paymentRefreshMessage = '';
+
     public function mount(int $order): void
     {
         $this->orderId = $order;
@@ -26,6 +29,30 @@ class OrderTracking extends Component
     public function toggleDetail(): void
     {
         $this->showDetail = ! $this->showDetail;
+    }
+
+    public function refreshPaymentStatus(): void
+    {
+        $payment = $this->findOrder()
+            ->payments()
+            ->withoutGlobalScope('tenant')
+            ->latest('id')
+            ->first();
+
+        if (! $payment) {
+            $this->paymentRefreshMessage = 'Data pembayaran belum tersedia.';
+
+            return;
+        }
+
+        $this->paymentRefreshMessage = app(MidtransService::class)->syncPaymentStatus($payment)
+            ? 'Status pembayaran diperbarui.'
+            : 'Status pembayaran belum berubah atau Midtrans belum dikonfigurasi.';
+    }
+
+    public function paymentIsSettled(string $status): bool
+    {
+        return in_array(strtolower($status), ['lunas', 'paid', 'settlement', 'success', 'berhasil'], true);
     }
 
     public function render()
@@ -42,6 +69,8 @@ class OrderTracking extends Component
             'estimatedReady' => $this->estimatedReady($order),
             'paymentMethod' => $payment?->payment_method ?: ($order->payment_method ?: 'Belum dipilih'),
             'paymentStatus' => $payment?->status ?: ($order->payment_status ?: 'Menunggu Pembayaran'),
+            'paymentUrl' => $payment?->snap_redirect_url,
+            'paymentMessage' => session('payment_message'),
             'whatsappUrl' => $this->whatsappUrl($order),
             'pickupLabel' => 'Drop off di outlet',
             'weightLabel' => rtrim(rtrim(number_format((float) $order->weight, 2, ',', '.'), '0'), ','),

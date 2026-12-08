@@ -1,5 +1,7 @@
 <?php
 
+$midtransProduction = (bool) env('MIDTRANS_IS_PRODUCTION', false);
+
 return [
 
     /*
@@ -33,6 +35,22 @@ return [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
+    ],
+
+    'midtrans' => [
+        'enabled' => (bool) env('MIDTRANS_ENABLED', true),
+        'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'is_production' => $midtransProduction,
+        'snap_base_url' => env(
+            'MIDTRANS_SNAP_BASE_URL',
+            $midtransProduction ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com',
+        ),
+        'api_base_url' => env(
+            'MIDTRANS_API_BASE_URL',
+            $midtransProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com',
+        ),
     ],
 
 ];

@@ -16,6 +16,13 @@ class Payment extends Model
         'status',
         'paid_at',
         'transaction_reference',
+        'midtrans_order_id',
+        'snap_token',
+        'snap_redirect_url',
+        'payment_type',
+        'fraud_status',
+        'expires_at',
+        'raw_response',
     ];
 
     protected static function booted(): void
@@ -40,6 +47,8 @@ class Payment extends Model
         return [
             'amount' => 'decimal:2',
             'paid_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'raw_response' => 'array',
         ];
     }
 

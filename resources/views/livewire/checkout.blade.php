@@ -35,6 +35,17 @@
                         <span class="text-2xl font-extrabold tracking-tight text-blue-700">Rp{{ number_format($placedTotal, 0, ',', '.') }}</span>
                     </div>
 
+                    @if ($paymentNotice)
+                        <p class="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-[11px] leading-5 text-blue-700">{{ $paymentNotice }}</p>
+                    @endif
+
+                    @if ($paymentRedirectUrl)
+                        <a href="{{ $paymentRedirectUrl }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>
+                            Bayar QRIS Sekarang
+                        </a>
+                    @endif
+
                     <p class="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-[11px] leading-5 text-blue-700">
                         Simpan kode pesanan ini. Lihat status cucian saat sedang diproses atau sudah siap diambil, dan hubungi mitra dari halaman detail pesanan.
                     </p>
@@ -221,8 +232,11 @@
                             <p class="mt-4 text-[9px] font-extrabold uppercase tracking-[0.12em] text-slate-400">Metode Pembayaran</p>
                             <div class="mt-2 space-y-2">
                                 @foreach ($this->paymentOptions() as $value => $label)
-                                    <label class="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 transition {{ $paymentMethod === $value ? 'border-blue-400 bg-blue-50/50' : 'border-slate-200 bg-white hover:border-blue-200' }}">
-                                        <input type="radio" wire:model.live="paymentMethod" value="{{ $value }}" class="h-3.5 w-3.5 border-slate-300 text-blue-600 focus:ring-blue-500">
+                                    @php
+                                        $isDisabled = $value === 'qris' && ! $midtransReady;
+                                    @endphp
+                                    <label class="flex items-center gap-2.5 rounded-lg border px-3 py-2.5 transition {{ $isDisabled ? 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-70' : ($paymentMethod === $value ? 'cursor-pointer border-blue-400 bg-blue-50/50' : 'cursor-pointer border-slate-200 bg-white hover:border-blue-200') }}">
+                                        <input type="radio" wire:model.live="paymentMethod" value="{{ $value }}" @disabled($isDisabled) class="h-3.5 w-3.5 border-slate-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed">
                                         <span class="grid h-6 w-6 shrink-0 place-items-center rounded-md {{ $paymentMethod === $value ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500' }}">
                                             @if ($value === 'qris')
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><path d="M15 15h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2z"/></svg>
@@ -231,10 +245,15 @@
                                             @endif
                                         </span>
                                         <span class="min-w-0 flex-1">
-                                            <span class="block text-[11px] font-extrabold text-slate-800">{{ $label }}</span>
+                                            <span class="block text-[11px] font-extrabold text-slate-800">
+                                                {{ $label }}
+                                                @if ($isDisabled)
+                                                    <span class="ml-1 rounded bg-slate-200 px-1.5 py-0.5 text-[8px] font-extrabold text-slate-500">Belum aktif</span>
+                                                @endif
+                                            </span>
                                             <span class="block text-[9px] text-slate-400">
                                                 @if ($value === 'qris')
-                                                    Pembayaran QRIS saat checkout
+                                                    {{ $midtransReady ? 'Pembayaran QRIS via Midtrans saat checkout' : 'Isi kunci Midtrans untuk mengaktifkan QRIS' }}
                                                 @else
                                                     Bayar tunai saat drop off di outlet
                                                 @endif

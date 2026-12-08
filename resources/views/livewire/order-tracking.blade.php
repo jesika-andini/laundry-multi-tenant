@@ -158,6 +158,27 @@
                                 <span class="text-[10px] font-semibold text-slate-500">{{ $paymentMethod }}</span>
                                 <span class="rounded-full px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide {{ $this->paymentClasses($paymentStatus) }}">{{ $paymentStatus }}</span>
                             </div>
+
+                            @if (str_contains(strtoupper((string) $paymentMethod), 'QRIS') && ! $this->paymentIsSettled($paymentStatus))
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @if ($paymentUrl)
+                                        <a href="{{ $paymentUrl }}" class="inline-flex flex-1 items-center justify-center rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-extrabold text-white transition hover:bg-emerald-700">Lanjutkan Pembayaran QRIS</a>
+                                    @endif
+                                    <button type="button" wire:click="refreshPaymentStatus" wire:loading.attr="disabled" wire:target="refreshPaymentStatus" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-extrabold text-slate-600 transition hover:border-blue-200 hover:text-blue-700 disabled:opacity-60">
+                                        <span wire:loading.remove wire:target="refreshPaymentStatus">Cek Status Pembayaran</span>
+                                        <span wire:loading wire:target="refreshPaymentStatus">Memeriksa...</span>
+                                    </button>
+                                </div>
+                            @endif
+
+                            @if ($paymentRefreshMessage)
+                                <p class="mt-2 text-[9px] font-semibold text-blue-600">{{ $paymentRefreshMessage }}</p>
+                            @endif
+
+                            @if ($paymentMessage)
+                                <p class="mt-2 text-[9px] font-semibold text-emerald-600">{{ $paymentMessage }}</p>
+                            @endif
+
                             @if ($order->customer_note)
                                 <p class="mt-2 border-t border-slate-200 pt-2 text-[10px] leading-4 text-slate-500"><span class="font-extrabold text-slate-700">Catatan:</span> {{ $order->customer_note }}</p>
                             @endif

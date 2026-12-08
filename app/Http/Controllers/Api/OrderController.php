@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
+use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\MidtransService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,10 +30,10 @@ class OrderController extends Controller
             ->where('status', 'Aktif')
             ->first();
 
-        if (!$tenant) {
+        if (! $tenant) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Tenant tidak ditemukan atau tidak aktif'
+                'message' => 'Tenant tidak ditemukan atau tidak aktif',
             ], 404);
         }
 
@@ -39,10 +41,10 @@ class OrderController extends Controller
             ->where('role', 'customer')
             ->first();
 
-        if (!$customer) {
+        if (! $customer) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Data pelanggan tidak valid'
+                'message' => 'Data pelanggan tidak valid',
             ], 422);
         }
 
@@ -53,10 +55,10 @@ class OrderController extends Controller
             ->where('status', 'Aktif')
             ->first();
 
-        if (!$service) {
+        if (! $service) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Layanan tidak ditemukan atau bukan milik tenant tersebut'
+                'message' => 'Layanan tidak ditemukan atau bukan milik tenant tersebut',
             ], 422);
         }
 
@@ -66,6 +68,8 @@ class OrderController extends Controller
         );
 
         $status = 'Menunggu Pembayaran';
+        $paymentMethod = strtolower($validated['payment_method'] ?? 'qris');
+        $payment = null;
 
         $order = DB::transaction(function () use (
             $validated,
@@ -73,16 +77,18 @@ class OrderController extends Controller
             $customer,
             $service,
             $total,
-            $status
+            $status,
+            $paymentMethod,
+            &$payment
         ) {
             $order = Order::create([
                 'tenant_id' => $tenant->id,
                 'customer_id' => $customer->id,
                 'service_id' => $service->id,
-                'order_code' => 'ORD-' . now()->format('ymdHis') . Str::upper(Str::random(6)),
+                'order_code' => 'ORD-'.now()->format('ymdHis').Str::upper(Str::random(6)),
                 'weight' => $validated['weight'],
                 'total_price' => $total,
-                'payment_method' => strtoupper($validated['payment_method'] ?? 'qris'),
+                'payment_method' => strtoupper($paymentMethod),
                 'payment_status' => 'Menunggu Pembayaran',
                 'status' => $status,
                 'pickup_type' => 'dropoff',
@@ -95,6 +101,13 @@ class OrderController extends Controller
                 'voucher_code' => null,
             ]);
 
+            $payment = Payment::create([
+                'order_id' => $order->id,
+                'payment_method' => strtoupper($paymentMethod),
+                'amount' => $total,
+                'status' => 'Menunggu Pembayaran',
+            ]);
+
             OrderStatusHistory::create([
                 'order_id' => $order->id,
                 'status' => $status,
@@ -105,10 +118,25 @@ class OrderController extends Controller
             return $order;
         });
 
+        $paymentUrl = null;
+        $snapToken = null;
+
+        if ($paymentMethod === 'qris' && $payment) {
+            try {
+                $snap = app(MidtransService::class)->createSnapTransaction($order, $payment);
+                $paymentUrl = $snap['redirect_url'] ?? null;
+                $snapToken = $snap['token'] ?? null;
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Pesanan berhasil dibuat',
-            'data' => $order
+            'data' => $order,
+            'payment_url' => $paymentUrl,
+            'snap_token' => $snapToken,
         ], 201);
     }
 
@@ -117,13 +145,13 @@ class OrderController extends Controller
         if ($tenant->status !== 'Aktif') {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Tenant tidak aktif'
+                'message' => 'Tenant tidak aktif',
             ], 404);
         }
 
         return response()->json([
             'status' => 'success',
-            'data' => $order
+            'data' => $order,
         ], 200);
     }
 
@@ -131,7 +159,7 @@ class OrderController extends Controller
     {
         return response()->json([
             'status' => 'error',
-            'message' => 'Gunakan endpoint pesanan berdasarkan tenant'
+            'message' => 'Gunakan endpoint pesanan berdasarkan tenant',
         ], 404);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Tenant;
+use App\Services\MidtransService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -38,13 +39,20 @@ class Checkout extends Component
 
     public int $orderId = 0;
 
+    public int $paymentId = 0;
+
     public float $placedTotal = 0.0;
+
+    public ?string $paymentRedirectUrl = null;
+
+    public string $paymentNotice = '';
 
     public function mount(Tenant $tenant): void
     {
         abort_unless($tenant->status === 'Aktif', 404);
 
         $this->tenantId = $tenant->id;
+        $this->paymentMethod = app(MidtransService::class)->isConfigured() ? 'qris' : 'cod';
 
         $services = $this->services();
 
@@ -145,12 +153,14 @@ class Checkout extends Component
 
                 $this->orderId = $order->id;
 
-                Payment::create([
+                $payment = Payment::create([
                     'order_id' => $order->id,
                     'payment_method' => $this->paymentLabel($this->paymentMethod),
                     'amount' => $total,
                     'status' => 'Menunggu Pembayaran',
                 ]);
+
+                $this->paymentId = $payment->id;
 
                 OrderStatusHistory::create([
                     'order_id' => $order->id,
@@ -171,9 +181,37 @@ class Checkout extends Component
         $this->placedTotal = $total;
         $this->placed = true;
 
+        if ($this->paymentMethod === 'qris') {
+            $this->prepareQrisPayment();
+        } else {
+            $this->paymentNotice = 'Pesanan COD berhasil dibuat. Silakan bayar tunai saat drop off di outlet.';
+        }
+
         $this->dispatch('order-placed', code: $orderCode);
 
         return null;
+    }
+
+    private function prepareQrisPayment(): void
+    {
+        $order = Order::query()->withoutGlobalScope('tenant')->find($this->orderId);
+        $payment = Payment::query()->withoutGlobalScope('tenant')->find($this->paymentId);
+
+        if (! $order || ! $payment) {
+            return;
+        }
+
+        try {
+            $snap = app(MidtransService::class)->createSnapTransaction($order, $payment);
+            $this->paymentRedirectUrl = $snap['redirect_url'] ?? null;
+            $this->paymentNotice = $this->paymentRedirectUrl
+                ? 'Pesanan berhasil dibuat. Lanjutkan pembayaran QRIS melalui tombol di bawah.'
+                : 'Pesanan berhasil dibuat, tetapi tautan pembayaran QRIS belum tersedia.';
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            $this->paymentNotice = 'Pesanan sudah tersimpan, tetapi tautan pembayaran QRIS gagal dibuat. Silakan coba lagi dari halaman detail pesanan atau hubungi mitra.';
+        }
     }
 
     public function services(): Collection
@@ -246,6 +284,7 @@ class Checkout extends Component
             'tenant' => $tenant,
             'services' => $this->services(),
             'selectedService' => $this->selectedService(),
+            'midtransReady' => app(MidtransService::class)->isConfigured(),
         ]);
     }
 

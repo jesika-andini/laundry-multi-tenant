@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MidtransController;
 use App\Livewire\Checkout;
 use App\Livewire\CustomerHelp;
 use App\Livewire\CustomerLogin;
@@ -33,6 +34,15 @@ Route::get('/checkout/{tenant}', Checkout::class)
 Route::get('/profil', CustomerProfile::class)
     ->middleware('auth')
     ->name('customer.profile');
+
+// Callback pembayaran Midtrans. Notifikasi harus publik, finish kembali ke detail pesanan.
+Route::post('/pembayaran/midtrans/notifikasi', [MidtransController::class, 'notification'])
+    ->name('payments.midtrans.notification');
+
+Route::get('/pembayaran/midtrans/selesai/{order}', [MidtransController::class, 'finish'])
+    ->middleware('auth')
+    ->whereNumber('order')
+    ->name('payments.midtrans.finish');
 
 // Daftar pesanan pelanggan dan pelacakan status pesanan.
 Route::get('/pesanan', CustomerOrders::class)
