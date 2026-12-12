@@ -87,7 +87,7 @@
     </div>
 </section>
 
-<?php if (! $__env->hasRenderedOnce('2cfc64ce-9ab5-47e9-95a4-c284f4299bf7')): $__env->markAsRenderedOnce('2cfc64ce-9ab5-47e9-95a4-c284f4299bf7'); ?>
+<?php if (! $__env->hasRenderedOnce('9cb0fed7-e00c-4fda-9656-78c3cc6645e0')): $__env->markAsRenderedOnce('9cb0fed7-e00c-4fda-9656-78c3cc6645e0'); ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <script>

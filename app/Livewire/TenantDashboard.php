@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Tenant;
+use App\Services\OrderService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -86,7 +87,8 @@ class TenantDashboard extends Component
         $tenant = $this->tenant();
         $base = Order::query()
             ->withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id);
+            ->where('tenant_id', $tenant->id)
+            ->processableByTenant();
 
         $today = now()->toDateString();
         $monthStart = now()->startOfMonth();
@@ -236,6 +238,12 @@ class TenantDashboard extends Component
 
     private function applyTransition(Order $order, string $nextStatus, string $note): void
     {
+        if (! app(OrderService::class)->canProcess($order)) {
+            $this->feedback = 'Pesanan belum dibayar. Tunggu pelanggan menyelesaikan pembayaran sebelum diproses.';
+
+            return;
+        }
+
         $allowedNext = $this->nextStatusFor($order->status);
 
         if ($allowedNext !== $nextStatus) {

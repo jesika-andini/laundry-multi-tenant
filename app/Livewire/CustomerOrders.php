@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\Order;
+use App\Services\MidtransService;
+use App\Services\OrderService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -19,12 +21,57 @@ class CustomerOrders extends Component
     #[Url(as: 'status', except: 'semua')]
     public string $filter = 'semua';
 
+    public string $orderActionMessage = '';
+
+    public string $orderActionType = 'success';
+
     public function setFilter(string $filter): void
     {
         if (in_array($filter, ['semua', 'aktif', 'selesai'], true)) {
             $this->filter = $filter;
             $this->resetPage();
         }
+    }
+
+    public function canDeleteOrder(Order $order): bool
+    {
+        return (int) $order->customer_id === (int) Auth::id()
+            && app(OrderService::class)->canDeleteUnpaid($order);
+    }
+
+    public function deleteOrder(int $orderId): void
+    {
+        $order = Order::query()
+            ->withoutGlobalScope('tenant')
+            ->where('customer_id', Auth::id())
+            ->find($orderId);
+
+        if (! $order) {
+            $this->orderActionType = 'error';
+            $this->orderActionMessage = 'Pesanan tidak ditemukan.';
+
+            return;
+        }
+
+        $orderService = app(OrderService::class);
+
+        if (! $orderService->canDeleteUnpaid($order)) {
+            $this->orderActionType = 'error';
+            $this->orderActionMessage = 'Pesanan hanya bisa dihapus sebelum pembayaran berhasil.';
+
+            return;
+        }
+
+        if (! $orderService->deleteUnpaid($order, app(MidtransService::class))) {
+            $this->orderActionType = 'error';
+            $this->orderActionMessage = 'Pesanan tidak dapat dihapus karena pembayaran masih aktif atau gagal dibatalkan.';
+
+            return;
+        }
+
+        $this->orderActionType = 'success';
+        $this->orderActionMessage = 'Pesanan yang belum dibayar berhasil dihapus.';
+        $this->resetPage();
     }
 
     public function render()
@@ -37,6 +84,7 @@ class CustomerOrders extends Component
             ->with([
                 'tenant',
                 'service' => fn ($query) => $query->withoutGlobalScope('tenant'),
+                'payments' => fn ($query) => $query->withoutGlobalScope('tenant'),
             ])
             ->when($this->filter === 'aktif', fn ($query) => $query->where('status', '!=', 'Selesai'))
             ->when($this->filter === 'selesai', fn ($query) => $query->where('status', 'Selesai'))

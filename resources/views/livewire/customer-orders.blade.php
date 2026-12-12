@@ -47,6 +47,12 @@
             <p class="px-3 text-[11px] font-medium text-slate-500">Menampilkan {{ $orders->count() }} dari {{ $orders->total() }} pesanan</p>
         </div>
 
+        @if ($orderActionMessage)
+            <div class="mt-3 rounded-xl border px-4 py-3 text-[11px] font-bold {{ $orderActionType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">
+                {{ $orderActionMessage }}
+            </div>
+        @endif
+
         <div class="mt-4 space-y-3.5">
             @forelse ($orders as $order)
                 @php
@@ -89,15 +95,28 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-row items-end justify-between gap-3 border-t border-slate-100 pt-3 lg:w-56 lg:flex-col lg:items-end lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+                        <div class="flex flex-row flex-wrap items-end justify-between gap-3 border-t border-slate-100 pt-3 lg:w-56 lg:flex-col lg:items-end lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
                             <div class="text-right">
                                 <p class="text-[10px] font-semibold text-slate-400">Total Pesanan</p>
                                 <p class="text-xl font-extrabold tracking-tight text-blue-700">Rp{{ number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.') }}</p>
                             </div>
-                            <a href="{{ route('customer.orders.show', $order->id) }}" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-blue-700">
-                                Lihat Detail
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-                            </a>
+                            <div class="flex flex-wrap items-center justify-end gap-2">
+                                <a href="{{ route('customer.orders.show', $order->id) }}" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-blue-700">
+                                    Lihat Detail
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+                                </a>
+                                @if ($this->canDeleteOrder($order))
+                                    <button
+                                        type="button"
+                                        wire:click="deleteOrder({{ $order->id }})"
+                                        wire:confirm="Hapus pesanan {{ $order->order_code }}? Kode pembayaran aktif akan dibatalkan dan pesanan tidak dapat dikembalikan."
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-[10px] font-extrabold text-rose-700 transition hover:bg-rose-100"
+                                    >
+                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                                        Hapus
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </article>

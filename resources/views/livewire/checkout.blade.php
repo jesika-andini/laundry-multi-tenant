@@ -1,5 +1,14 @@
 <div>
     @if ($placed)
+        @php
+            $orderStatusLabel = $orderStatus ?? 'Menunggu Pembayaran';
+            $orderStatusTone = match (true) {
+                in_array(strtolower($orderStatusLabel), ['menunggu konfirmasi', 'dikonfirmasi', 'diproses', 'dicuci', 'disetrika', 'siap diambil', 'selesai'], true) => 'bg-emerald-100 text-emerald-700',
+                in_array(strtolower($orderStatusLabel), ['dibatalkan', 'gagal', 'kedaluwarsa'], true) => 'bg-rose-100 text-rose-700',
+                default => 'bg-amber-100 text-amber-700',
+            };
+        @endphp
+
         <section class="mx-auto max-w-3xl px-5 py-14">
             <div class="overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-xl shadow-emerald-950/5">
                 <div class="bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 px-6 py-9 text-center text-white">
@@ -17,7 +26,7 @@
                                 <p class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">Kode Pesanan</p>
                                 <p class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">{{ $orderCode }}</p>
                             </div>
-                            <span class="rounded-full bg-amber-100 px-3 py-1.5 text-[10px] font-extrabold text-amber-700">Menunggu Pembayaran</span>
+                            <span class="rounded-full px-3 py-1.5 text-[10px] font-extrabold {{ $orderStatusTone }}">{{ $orderStatusLabel }}</span>
                         </div>
                     </div>
 
@@ -39,11 +48,20 @@
                         <p class="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-[11px] leading-5 text-blue-700">{{ $paymentNotice }}</p>
                     @endif
 
-                    @if ($paymentRedirectUrl)
-                        <a href="{{ $paymentRedirectUrl }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>
-                            Bayar QRIS Sekarang
-                        </a>
+                    @if ($qrisPaid)
+                        <p class="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-[11px] font-extrabold text-emerald-700">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 4 4L19 6"/></svg>
+                            Pembayaran QRIS berhasil diterima
+                        </p>
+                    @elseif ($qrisQrString || $qrisImageUrl)
+                        <button
+                            type="button"
+                            wire:click="openQrisModal"
+                            class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700"
+                        >
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 0h3v3h-3zm-4 4h3v3h-3zm4 0h3v3h-3z"/></svg>
+                            Tampilkan QRIS
+                        </button>
                     @endif
 
                     <p class="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-[11px] leading-5 text-blue-700">
@@ -298,4 +316,19 @@
             </div>
         </section>
     @endif
+
+    @include('components.qris-payment-modal', [
+        'show' => $showQrisModal,
+        'qrString' => $qrisQrString,
+        'imageUrl' => $qrisImageUrl,
+        'orderCode' => $orderCode,
+        'amount' => $placedTotal,
+        'status' => $qrisStatus,
+        'expiresAt' => $qrisExpiresAt,
+        'paid' => $qrisPaid,
+        'merchantName' => $tenant->name,
+        'closeMethod' => 'closeQrisModal',
+        'refreshMethod' => 'refreshQrisStatus',
+        'expiryMinutes' => $expiryMinutes,
+    ])
 </div>

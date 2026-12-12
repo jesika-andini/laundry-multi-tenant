@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\Order;
+use App\Models\Payment;
 use App\Services\MidtransService;
+use App\Services\OrderService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -17,7 +19,11 @@ class OrderTracking extends Component
 
     public bool $showDetail = false;
 
+    public bool $showQrisModal = false;
+
     public string $paymentRefreshMessage = '';
+
+    public string $orderActionMessage = '';
 
     public function mount(int $order): void
     {
@@ -45,9 +51,107 @@ class OrderTracking extends Component
             return;
         }
 
-        $this->paymentRefreshMessage = app(MidtransService::class)->syncPaymentStatus($payment)
-            ? 'Status pembayaran diperbarui.'
+        $synced = app(MidtransService::class)->syncPaymentStatus($payment);
+        $payment->refresh();
+
+        if ($payment->status === 'Berhasil') {
+            $this->paymentRefreshMessage = 'Pembayaran QRIS berhasil diterima.';
+
+            return;
+        }
+
+        $this->paymentRefreshMessage = $synced
+            ? 'Status pembayaran diperbarui: '.$payment->status.'.'
             : 'Status pembayaran belum berubah atau Midtrans belum dikonfigurasi.';
+    }
+
+    public function openQrisModal(): void
+    {
+        $this->showQrisModal = true;
+    }
+
+    public function closeQrisModal(): void
+    {
+        $this->showQrisModal = false;
+    }
+
+    public function payQris(): void
+    {
+        $this->orderActionMessage = '';
+
+        $order = $this->findOrder();
+        $payment = $order->payments()
+            ->withoutGlobalScope('tenant')
+            ->latest('id')
+            ->first();
+
+        if (! $this->canPayQris($order, $payment)) {
+            $this->orderActionMessage = 'Pembayaran QRIS tidak tersedia untuk pesanan ini.';
+
+            return;
+        }
+
+        if (! $payment) {
+            $payment = Payment::create([
+                'order_id' => $order->id,
+                'payment_method' => 'QRIS',
+                'amount' => (float) ($order->total_price ?? 0),
+                'status' => 'Menunggu Pembayaran',
+            ]);
+        }
+
+        $midtrans = app(MidtransService::class);
+
+        if (! $this->qrisIsReusable($order, $payment) && filled($payment->midtrans_order_id)) {
+            $midtrans->syncPaymentStatus($payment);
+            $payment->refresh();
+
+            if ($this->paymentIsSettled((string) $payment->status)) {
+                $this->orderActionMessage = 'Pembayaran QRIS sudah berhasil diterima.';
+
+                return;
+            }
+
+            if (! $midtrans->cancelUnpaidTransaction($payment)) {
+                $this->orderActionMessage = 'Kode QRIS lama tidak dapat dibatalkan. Silakan coba lagi.';
+
+                return;
+            }
+
+            $payment->refresh();
+        }
+
+        try {
+            $midtrans->createQrisTransaction($order, $payment);
+            $this->showQrisModal = true;
+            $this->paymentRefreshMessage = 'Kode QRIS siap digunakan.';
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            $this->orderActionMessage = 'Kode QRIS gagal dibuat. Silakan coba lagi beberapa saat.';
+        }
+    }
+
+    public function deleteOrder(): void
+    {
+        $order = $this->findOrder();
+        $orderService = app(OrderService::class);
+
+        if (! $orderService->canDeleteUnpaid($order)) {
+            $this->orderActionMessage = 'Pesanan hanya bisa dihapus sebelum pembayaran berhasil.';
+
+            return;
+        }
+
+        if (! $orderService->deleteUnpaid($order, app(MidtransService::class))) {
+            $this->orderActionMessage = 'Pesanan tidak dapat dihapus karena pembayaran masih aktif atau gagal dibatalkan.';
+
+            return;
+        }
+
+        session()->flash('success', 'Pesanan yang belum dibayar berhasil dihapus.');
+
+        $this->redirect(route('customer.orders.index'), navigate: true);
     }
 
     public function paymentIsSettled(string $status): bool
@@ -55,11 +159,45 @@ class OrderTracking extends Component
         return in_array(strtolower($status), ['lunas', 'paid', 'settlement', 'success', 'berhasil'], true);
     }
 
+    private function canPayQris(Order $order, ?Payment $payment): bool
+    {
+        $method = (string) ($payment?->payment_method ?: $order->payment_method);
+        $status = (string) ($payment?->status ?: $order->payment_status);
+
+        return str_contains(strtoupper($method), 'QRIS')
+            && strtolower(trim((string) $order->status)) === 'menunggu pembayaran'
+            && ! $this->paymentIsSettled($status)
+            && ! $this->paymentIsSettled((string) $order->payment_status);
+    }
+
+    private function qrisIsReusable(Order $order, Payment $payment): bool
+    {
+        $inactiveStatuses = ['gagal', 'kedaluwarsa', 'dibatalkan', 'failed', 'expired', 'cancelled'];
+
+        return filled($payment->qris_qr_string)
+            && (! $payment->expires_at || $payment->expires_at->isFuture())
+            && ! in_array(strtolower(trim((string) $payment->status)), $inactiveStatuses, true)
+            && ! in_array(strtolower(trim((string) $order->payment_status)), $inactiveStatuses, true);
+    }
+
     public function render()
     {
         $order = $this->findOrder();
         $timeline = $this->timeline($order);
         $payment = $order->payments()->withoutGlobalScope('tenant')->latest('id')->first();
+        $paymentStatus = $payment?->status ?: ($order->payment_status ?: 'Menunggu Pembayaran');
+        $qrisExpiresAt = $payment?->expires_at;
+        $qrisExpired = $qrisExpiresAt !== null && $qrisExpiresAt->isPast();
+        $qrisInactive = $payment !== null && in_array(
+            strtolower(trim((string) $payment->status)),
+            ['gagal', 'kedaluwarsa', 'dibatalkan', 'failed', 'expired', 'cancelled'],
+            true,
+        );
+        $qrisCanBeShown = $payment !== null
+            && (filled($payment->qris_qr_string) || filled($payment->qris_image_url))
+            && ! $qrisExpired
+            && ! $qrisInactive
+            && ! $this->paymentIsSettled($paymentStatus);
 
         return view('livewire.order-tracking', [
             'order' => $order,
@@ -68,8 +206,17 @@ class OrderTracking extends Component
             'progress' => $timeline['progress'],
             'estimatedReady' => $this->estimatedReady($order),
             'paymentMethod' => $payment?->payment_method ?: ($order->payment_method ?: 'Belum dipilih'),
-            'paymentStatus' => $payment?->status ?: ($order->payment_status ?: 'Menunggu Pembayaran'),
-            'paymentUrl' => $payment?->snap_redirect_url,
+            'paymentStatus' => $paymentStatus,
+            'qrisQrString' => $payment?->qris_qr_string,
+            'qrisImageUrl' => $payment?->qris_image_url,
+            'qrisStatus' => $paymentStatus,
+            'qrisExpiresAt' => $qrisExpiresAt,
+            'qrisPaid' => $this->paymentIsSettled($paymentStatus),
+            'qrisCanBeShown' => $qrisCanBeShown,
+            'qrisExpired' => $qrisExpired,
+            'expiryMinutes' => MidtransService::QRIS_EXPIRY_MINUTES,
+            'canPayQris' => $this->canPayQris($order, $payment),
+            'canDeleteOrder' => app(OrderService::class)->canDeleteUnpaid($order),
             'paymentMessage' => session('payment_message'),
             'whatsappUrl' => $this->whatsappUrl($order),
             'pickupLabel' => 'Drop off di outlet',

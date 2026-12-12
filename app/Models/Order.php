@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -46,6 +48,14 @@ class Order extends Model
             'total' => 'decimal:2',
             'pickup_at' => 'datetime',
         ];
+    }
+
+    public function scopeProcessableByTenant(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            $query->whereIn(DB::raw('LOWER(payment_status)'), ['lunas', 'paid', 'settlement', 'success', 'berhasil'])
+                ->orWhereRaw("UPPER(COALESCE(payment_method, '')) LIKE '%COD%'");
+        });
     }
 
     public function tenant(): BelongsTo

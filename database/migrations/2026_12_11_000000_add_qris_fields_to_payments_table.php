@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('payments', function (Blueprint $table): void {
+            $table->text('qris_qr_string')->nullable()->after('payment_type');
+            $table->text('qris_image_url')->nullable()->after('qris_qr_string');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('payments', function (Blueprint $table): void {
+            $table->dropColumn(['qris_qr_string', 'qris_image_url']);
+        });
+    }
+};

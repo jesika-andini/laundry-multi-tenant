@@ -43,6 +43,7 @@ class AdminTenantUserController extends Controller
         Gate::authorize('create', User::class);
 
         $tenants = Tenant::query()
+            ->where('status', '!=', 'Pending')
             ->orderBy('name')
             ->get(['id', 'name', 'status']);
 
@@ -62,17 +63,26 @@ class AdminTenantUserController extends Controller
     ): RedirectResponse {
 
         $data = $request->validated();
+        $tenant = Tenant::query()->findOrFail($data['tenant_id']);
 
-        DB::transaction(function () use ($data) {
+        if ($tenant->status === 'Pending') {
+            return back()
+                ->withErrors([
+                    'tenant_id' => 'Tenant masih Pending. Aktifkan tenant terlebih dahulu.',
+                ])
+                ->withInput();
+        }
+
+        DB::transaction(function () use ($data, $tenant): void {
 
             User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'phone' => $data['phone'],
                 'password' => $data['password'],
-                'tenant_id' => $data['tenant_id'],
+                'tenant_id' => $tenant->id,
                 'role' => 'tenant_admin',
-                'status' => 'Aktif',
+                'status' => $tenant->status === 'Aktif' ? 'Aktif' : 'Nonaktif',
             ]);
 
         });
@@ -139,6 +149,12 @@ class AdminTenantUserController extends Controller
                 Rule::in(['Aktif', 'Nonaktif']),
             ],
         ]);
+
+        if ($data['status'] === 'Aktif' && $user->tenant?->status !== 'Aktif') {
+            return back()->withErrors([
+                'status' => 'Aktifkan tenant terlebih dahulu sebelum mengaktifkan akun login.',
+            ]);
+        }
 
         DB::transaction(function () use ($user, $data) {
             $user->update([

@@ -159,16 +159,32 @@
                                 <span class="rounded-full px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide {{ $this->paymentClasses($paymentStatus) }}">{{ $paymentStatus }}</span>
                             </div>
 
-                            @if (str_contains(strtoupper((string) $paymentMethod), 'QRIS') && ! $this->paymentIsSettled($paymentStatus))
+                            @if ($canPayQris)
                                 <div class="mt-2 flex flex-wrap gap-2">
-                                    @if ($paymentUrl)
-                                        <a href="{{ $paymentUrl }}" class="inline-flex flex-1 items-center justify-center rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-extrabold text-white transition hover:bg-emerald-700">Lanjutkan Pembayaran QRIS</a>
-                                    @endif
+                                    <button
+                                        type="button"
+                                        wire:click="payQris"
+                                        wire:loading.attr="disabled"
+                                        wire:target="payQris"
+                                        class="inline-flex flex-1 items-center justify-center rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-extrabold text-white transition hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-70"
+                                    >
+                                        <span wire:loading.remove wire:target="payQris">
+                                            @if ($qrisCanBeShown)
+                                                Tampilkan QRIS
+                                            @elseif ($qrisExpired || $qrisQrString || $qrisImageUrl)
+                                                Buat Ulang QRIS
+                                            @else
+                                                Bayar QRIS
+                                            @endif
+                                        </span>
+                                        <span wire:loading wire:target="payQris">Menyiapkan QRIS...</span>
+                                    </button>
                                     <button type="button" wire:click="refreshPaymentStatus" wire:loading.attr="disabled" wire:target="refreshPaymentStatus" class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-extrabold text-slate-600 transition hover:border-blue-200 hover:text-blue-700 disabled:opacity-60">
                                         <span wire:loading.remove wire:target="refreshPaymentStatus">Cek Status Pembayaran</span>
                                         <span wire:loading wire:target="refreshPaymentStatus">Memeriksa...</span>
                                     </button>
                                 </div>
+                                <p class="mt-2 text-[9px] leading-4 text-slate-500">Kode QRIS berlaku maksimal {{ $expiryMinutes }} menit. Jika kedaluwarsa, buat ulang kode untuk melanjutkan pembayaran.</p>
                             @endif
 
                             @if ($paymentRefreshMessage)
@@ -177,6 +193,22 @@
 
                             @if ($paymentMessage)
                                 <p class="mt-2 text-[9px] font-semibold text-emerald-600">{{ $paymentMessage }}</p>
+                            @endif
+
+                            @if ($orderActionMessage)
+                                <p class="mt-2 text-[9px] font-semibold text-rose-600">{{ $orderActionMessage }}</p>
+                            @endif
+
+                            @if ($canDeleteOrder)
+                                <button
+                                    type="button"
+                                    wire:click="deleteOrder"
+                                    wire:confirm="Hapus pesanan {{ $order->order_code }}? Kode pembayaran aktif akan dibatalkan dan pesanan tidak dapat dikembalikan."
+                                    class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[10px] font-extrabold text-rose-700 transition hover:bg-rose-100"
+                                >
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                                    Hapus Pesanan
+                                </button>
                             @endif
 
                             @if ($order->customer_note)
@@ -255,6 +287,23 @@
             </a>
         </div>
     </section>
+
+    @include('components.qris-payment-modal', [
+        'show' => $showQrisModal,
+        'qrString' => $qrisQrString,
+        'imageUrl' => $qrisImageUrl,
+        'orderCode' => $order->order_code,
+        'amount' => (float) ($order->total_price ?? 0),
+        'status' => $qrisStatus,
+        'expiresAt' => $qrisExpiresAt,
+        'paid' => $qrisPaid,
+        'merchantName' => $order->tenant?->name ?? 'Mitra Laundry',
+        'closeMethod' => 'closeQrisModal',
+        'refreshMethod' => 'refreshPaymentStatus',
+        'regenerateMethod' => 'payQris',
+        'errorMessage' => $orderActionMessage,
+        'expiryMinutes' => $expiryMinutes,
+    ])
 
     @if ($showDetail)
         <div class="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-5" wire:key="invoice-modal">

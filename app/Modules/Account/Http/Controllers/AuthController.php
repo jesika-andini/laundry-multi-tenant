@@ -56,9 +56,31 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
+        $user = $request->user();
+
+        if ($user->status !== 'Aktif') {
+            Auth::logout();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['email' => 'Akun belum aktif. Tunggu persetujuan Super Admin.'])
+                ->onlyInput('email');
+        }
+
+        if (
+            in_array($user->role, ['tenant', 'tenant_admin'], true)
+            && $user->tenant?->status !== 'Aktif'
+        ) {
+            Auth::logout();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['email' => 'Tenant laundry belum diaktifkan oleh Super Admin.'])
+                ->onlyInput('email');
+        }
+
         $request->session()->regenerate();
 
-        $user = $request->user();
         $destination = match ($user->role) {
             'admin', 'super_admin' => route('admin.dashboard'),
             'tenant', 'tenant_admin' => route('tenant.dashboard'),

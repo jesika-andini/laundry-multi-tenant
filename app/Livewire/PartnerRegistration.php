@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Tenant;
-use App\Models\User;
+use App\Models\TenantAdminRegistration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -34,6 +34,14 @@ class PartnerRegistration extends Component
 
     public bool $submitted = false;
 
+    public bool $showSuccessModal = false;
+
+    public string $successTenantName = '';
+
+    public string $successOwner = '';
+
+    public string $successEmail = '';
+
     /**
      * @return array<string, array<int, mixed>>
      */
@@ -48,6 +56,7 @@ class PartnerRegistration extends Component
                 'max:100',
                 Rule::unique('tenants', 'email'),
                 Rule::unique('users', 'email'),
+                Rule::unique('tenant_admin_registrations', 'email'),
             ],
             'phone' => ['required', 'string', 'max:30'],
             'address' => ['required', 'string', 'max:500'],
@@ -92,16 +101,20 @@ class PartnerRegistration extends Component
                 'status' => 'Pending',
             ]);
 
-            User::create([
+            TenantAdminRegistration::query()->create([
+                'tenant_id' => $tenant->id,
                 'name' => $data['owner'],
                 'email' => $data['email'],
+                'phone' => $data['phone'],
                 'password' => $data['password'],
-                'role' => 'tenant',
-                'tenant_id' => $tenant->id,
             ]);
         });
 
         $this->submitted = true;
+        $this->showSuccessModal = true;
+        $this->successTenantName = $data['name'];
+        $this->successOwner = $data['owner'];
+        $this->successEmail = $data['email'];
 
         $this->reset([
             'name',
@@ -116,6 +129,11 @@ class PartnerRegistration extends Component
         ]);
 
         $this->resetValidation();
+    }
+
+    public function closeSuccessModal(): void
+    {
+        $this->showSuccessModal = false;
     }
 
     public function render()

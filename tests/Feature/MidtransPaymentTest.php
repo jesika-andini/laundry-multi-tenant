@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Livewire\Checkout;
+use App\Livewire\CustomerOrders;
+use App\Livewire\OrderTracking;
+use App\Livewire\TenantDashboard;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\MidtransService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +25,7 @@ class MidtransPaymentTest extends TestCase
     {
         parent::setUp();
 
+        Schema::dropIfExists('complaints');
         Schema::dropIfExists('order_status_histories');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('orders');
@@ -97,6 +102,8 @@ class MidtransPaymentTest extends TestCase
             $table->string('snap_token')->nullable();
             $table->text('snap_redirect_url')->nullable();
             $table->string('payment_type')->nullable();
+            $table->text('qris_qr_string')->nullable();
+            $table->text('qris_image_url')->nullable();
             $table->string('fraud_status')->nullable();
             $table->timestamp('expires_at')->nullable();
             $table->json('raw_response')->nullable();
@@ -112,10 +119,23 @@ class MidtransPaymentTest extends TestCase
             $table->text('note')->nullable();
             $table->timestamp('created_at')->nullable();
         });
+
+        Schema::create('complaints', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('customer_id');
+            $table->unsignedBigInteger('tenant_id');
+            $table->string('subject');
+            $table->text('description');
+            $table->text('response')->nullable();
+            $table->string('status')->default('Menunggu');
+            $table->timestamps();
+        });
     }
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('complaints');
         Schema::dropIfExists('order_status_histories');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('orders');
@@ -126,13 +146,22 @@ class MidtransPaymentTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_checkout_qris_membuat_snap_redirect_dan_payment(): void
+    public function test_checkout_qris_membuat_kode_qris_custom_dan_payment(): void
     {
         $this->configureMidtrans();
         Http::fake([
-            'https://app.sandbox.midtrans.com/snap/v1/transactions' => Http::response([
-                'token' => 'snap-token-123',
-                'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v3/redirection/test',
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code' => '201',
+                'transaction_status' => 'pending',
+                'payment_type' => 'qris',
+                'qr_string' => '00020101021226670016COM.GOJEK.WWW01189360000000000000052048993600000000030303UMI51440014ID.CO.QRIS.WWW0215ID10200000000000030503IDN5802ID5910LaundryMap6007Jakarta61051234062070703A016304ABCD',
+                'actions' => [
+                    [
+                        'name' => 'generate-qr-code-v2',
+                        'method' => 'GET',
+                        'url' => 'https://merchants-app.sbx.midtrans.com/v4/qris/gopay/qr-code',
+                    ],
+                ],
             ], 201),
         ]);
 
@@ -146,7 +175,9 @@ class MidtransPaymentTest extends TestCase
             ->call('placeOrder')
             ->assertHasNoErrors()
             ->assertSet('placed', true)
-            ->assertSet('paymentRedirectUrl', 'https://app.sandbox.midtrans.com/snap/v3/redirection/test');
+            ->assertSet('showQrisModal', true)
+            ->assertSeeHtml('data:image/svg+xml;base64,')
+            ->assertDispatched('order-placed');
 
         $order = Order::query()->withoutGlobalScope('tenant')->firstOrFail();
         $payment = Payment::query()->withoutGlobalScope('tenant')->firstOrFail();
@@ -154,15 +185,70 @@ class MidtransPaymentTest extends TestCase
         $this->assertSame('Menunggu Pembayaran', $order->payment_status);
         $this->assertSame('QRIS', $payment->payment_method);
         $this->assertSame('Menunggu Pembayaran', $payment->status);
-        $this->assertSame('snap-token-123', $payment->snap_token);
+        $this->assertSame('qris', $payment->payment_type);
+        $this->assertSame('00020101021226670016COM.GOJEK.WWW01189360000000000000052048993600000000030303UMI51440014ID.CO.QRIS.WWW0215ID10200000000000030503IDN5802ID5910LaundryMap6007Jakarta61051234062070703A016304ABCD', $payment->qris_qr_string);
+        $this->assertSame('https://merchants-app.sbx.midtrans.com/v4/qris/gopay/qr-code', $payment->qris_image_url);
+        $this->assertNull($payment->snap_token);
+        $this->assertNull($payment->snap_redirect_url);
         $this->assertNotNull($payment->midtrans_order_id);
+        $this->assertNotNull($payment->expires_at);
+        $this->assertEqualsWithDelta(1800, now()->diffInSeconds($payment->expires_at), 10);
 
         Http::assertSent(function (ClientRequest $request): bool {
-            return $request->url() === 'https://app.sandbox.midtrans.com/snap/v1/transactions'
+            return $request->url() === 'https://api.sandbox.midtrans.com/v2/charge'
                 && $request->hasHeader('Authorization')
-                && $request['enabled_payments'] === ['other_qris']
+                && $request['payment_type'] === 'qris'
+                && $request['qris']['acquirer'] === 'gopay'
+                && $request['custom_expiry']['expiry_duration'] === 30
+                && $request['custom_expiry']['unit'] === 'minute'
                 && $request['transaction_details']['gross_amount'] === 24000;
         });
+    }
+
+    public function test_checkout_memperbarui_badge_status_setelah_qris_lunas(): void
+    {
+        $this->configureMidtrans();
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code' => '201',
+                'transaction_status' => 'pending',
+                'payment_type' => 'qris',
+                'qr_string' => '00020101021226670016COM.GOJEK.WWW01189360000000000000052048993600000000030303UMI',
+                'actions' => [[
+                    'name' => 'generate-qr-code-v2',
+                    'method' => 'GET',
+                    'url' => 'https://merchants-app.sbx.midtrans.com/v4/qris/gopay/qr-code',
+                ]],
+            ], 201),
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'status_code' => '200',
+                'transaction_status' => 'settlement',
+                'fraud_status' => 'accept',
+                'transaction_id' => 'midtrans-transaction-checkout',
+                'payment_type' => 'qris',
+                'gross_amount' => '12000.00',
+            ]),
+        ]);
+
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $this->actingAs($customer);
+
+        Livewire::test(Checkout::class, ['tenant' => $tenant])
+            ->set('weight', 1)
+            ->call('placeOrder')
+            ->assertSet('placed', true)
+            ->assertSee('Menunggu Pembayaran')
+            ->call('refreshQrisStatus')
+            ->assertSet('paymentNotice', 'Pembayaran QRIS berhasil. Pesanan menunggu konfirmasi mitra.')
+            ->assertSee('Menunggu Konfirmasi')
+            ->assertDontSee('Menunggu Pembayaran')
+            ->assertSee('Pembayaran QRIS berhasil diterima');
+
+        $order = Order::query()->withoutGlobalScope('tenant')->firstOrFail();
+
+        $this->assertSame('Menunggu Konfirmasi', $order->status);
+        $this->assertSame('Lunas', $order->payment_status);
     }
 
     public function test_checkout_cod_tidak_memanggil_midtrans(): void
@@ -180,12 +266,435 @@ class MidtransPaymentTest extends TestCase
             ->call('placeOrder')
             ->assertHasNoErrors()
             ->assertSet('placed', true)
-            ->assertSet('paymentRedirectUrl', null);
+            ->assertSet('showQrisModal', false);
 
         $payment = Payment::query()->withoutGlobalScope('tenant')->firstOrFail();
 
         $this->assertSame('COD', $payment->payment_method);
         Http::assertNothingSent();
+    }
+
+    public function test_halaman_pesanan_menampilkan_modal_qris_custom_dan_memperbarui_status(): void
+    {
+        $this->configureMidtrans();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261211-QRIS',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Menunggu Pembayaran',
+            'platform_fee' => 1000,
+        ]);
+
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'QRIS',
+            'amount' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'midtrans_order_id' => 'TRX-261211-QRIS-1-20261211120000abcd',
+            'payment_type' => 'qris',
+            'qris_qr_string' => '00020101021226670016COM.GOJEK.WWW01189360000000000000052048993600000000030303UMI',
+            'expires_at' => now()->addMinutes(15),
+        ]);
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/'.rawurlencode($payment->midtrans_order_id).'/status' => Http::response([
+                'status_code' => '200',
+                'transaction_status' => 'settlement',
+                'fraud_status' => 'accept',
+                'transaction_id' => 'midtrans-transaction-456',
+                'payment_type' => 'qris',
+                'order_id' => $payment->midtrans_order_id,
+                'gross_amount' => '24000.00',
+            ]),
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(OrderTracking::class, ['order' => $order->id])
+            ->assertSee('Tampilkan QRIS')
+            ->assertDontSee('data-midtrans-pay')
+            ->call('openQrisModal')
+            ->assertSet('showQrisModal', true)
+            ->assertSee('Pembayaran QRIS')
+            ->assertSee('Scan QRIS untuk membayar')
+            ->call('refreshPaymentStatus')
+            ->assertSee('Pembayaran Berhasil');
+
+        $this->assertSame('Berhasil', $payment->fresh()->status);
+        $this->assertSame('Lunas', $order->fresh()->payment_status);
+    }
+
+    public function test_kode_qris_kedaluwarsa_bisa_dibuat_ulang_dari_halaman_pesanan(): void
+    {
+        $this->configureMidtrans();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261211-QRISEXPIRED',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Menunggu Pembayaran',
+            'platform_fee' => 1000,
+        ]);
+
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'QRIS',
+            'amount' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_type' => 'qris',
+            'qris_qr_string' => 'QRIS-LAMA-YANG-SUDAH-KEDALUWARSA',
+            'expires_at' => now()->subMinute(),
+        ]);
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code' => '201',
+                'transaction_status' => 'pending',
+                'payment_type' => 'qris',
+                'qr_string' => 'QRIS-BARU-SETELAH-REGENERATE',
+                'actions' => [
+                    [
+                        'name' => 'generate-qr-code-v2',
+                        'method' => 'GET',
+                        'url' => 'https://merchants-app.sbx.midtrans.com/v4/qris/gopay/qr-code-baru-expired',
+                    ],
+                ],
+            ], 201),
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(OrderTracking::class, ['order' => $order->id])
+            ->assertSee('Buat Ulang QRIS')
+            ->call('openQrisModal')
+            ->assertSee('Kode QRIS Kedaluwarsa')
+            ->call('payQris')
+            ->assertSet('showQrisModal', true)
+            ->assertSee('Scan QRIS untuk membayar');
+
+        $payment->refresh();
+        $order->refresh();
+
+        $this->assertSame('QRIS-BARU-SETELAH-REGENERATE', $payment->qris_qr_string);
+        $this->assertSame('Menunggu Pembayaran', $payment->status);
+        $this->assertSame('Menunggu Pembayaran', $order->payment_status);
+        $this->assertEqualsWithDelta(1800, now()->diffInSeconds($payment->expires_at), 10);
+    }
+
+    public function test_halaman_pesanan_bisa_membuat_kode_qris_baru_untuk_pesanan_lama(): void
+    {
+        $this->configureMidtrans();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261211-QRISBARU',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Menunggu Pembayaran',
+            'platform_fee' => 1000,
+        ]);
+
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'QRIS',
+            'amount' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'midtrans_order_id' => 'TRX-261211-QRISBARU-1-20261211120000abcd',
+            'snap_token' => 'snap-token-lama',
+            'payment_type' => 'qris',
+            'expires_at' => now()->subMinute(),
+        ]);
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'status_code' => '200',
+                'transaction_status' => 'pending',
+                'order_id' => $payment->midtrans_order_id,
+                'gross_amount' => '24000.00',
+            ]),
+            'https://api.sandbox.midtrans.com/v2/*/cancel' => Http::response([
+                'status_code' => '200',
+                'transaction_status' => 'cancel',
+                'order_id' => $payment->midtrans_order_id,
+                'gross_amount' => '24000.00',
+            ]),
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code' => '201',
+                'transaction_status' => 'pending',
+                'payment_type' => 'qris',
+                'qr_string' => '00020101021226670016COM.GOJEK.WWW01189360000000000000052048993600000000030303UMI',
+                'actions' => [
+                    [
+                        'name' => 'generate-qr-code-v2',
+                        'method' => 'GET',
+                        'url' => 'https://merchants-app.sbx.midtrans.com/v4/qris/gopay/qr-code-baru',
+                    ],
+                ],
+            ], 201),
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(OrderTracking::class, ['order' => $order->id])
+            ->assertSee('Buat Ulang QRIS')
+            ->call('payQris')
+            ->assertSet('showQrisModal', true)
+            ->assertSee('Scan QRIS untuk membayar');
+
+        $payment->refresh();
+        $order->refresh();
+
+        $this->assertSame('Menunggu Pembayaran', $payment->status);
+        $this->assertSame('qris', $payment->payment_type);
+        $this->assertNotNull($payment->qris_qr_string);
+        $this->assertNotNull($payment->qris_image_url);
+        $this->assertNull($payment->snap_token);
+        $this->assertSame('Menunggu Pembayaran', $order->payment_status);
+
+        Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://api.sandbox.midtrans.com/v2/charge'
+            && $request['payment_type'] === 'qris');
+
+        Http::assertSent(fn (ClientRequest $request): bool => $request->method() === 'POST'
+            && str_ends_with($request->url(), '/cancel'));
+    }
+
+    public function test_dashboard_tenant_hanya_menampilkan_pesanan_yang_sudah_dibayar_atau_cod(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+        $serviceId = DB::table('services')->value('id');
+
+        $tenantUser = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Admin Laundry Midtrans',
+            'email' => 'tenant@example.test',
+            'password' => 'password',
+            'role' => 'tenant',
+            'status' => 'Aktif',
+        ]);
+
+        $unpaid = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => $serviceId,
+            'order_code' => 'TRX-UNPAID',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Menunggu Pembayaran',
+        ]);
+
+        $paid = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => $serviceId,
+            'order_code' => 'TRX-PAID',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+        ]);
+
+        Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => $serviceId,
+            'order_code' => 'TRX-COD',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'COD',
+            'payment_status' => 'Menunggu Pembayaran',
+        ]);
+
+        $this->actingAs($tenantUser);
+
+        Livewire::test(TenantDashboard::class)
+            ->assertSee('TRX-PAID')
+            ->assertSee('TRX-COD')
+            ->assertDontSee('TRX-UNPAID')
+            ->call('acceptOrder', $unpaid->id)
+            ->assertSet('feedback', 'Pesanan belum dibayar. Tunggu pelanggan menyelesaikan pembayaran sebelum diproses.');
+
+        $this->assertSame('Menunggu Pembayaran', $unpaid->fresh()->status);
+
+        Livewire::test(TenantDashboard::class)
+            ->call('acceptOrder', $paid->id)
+            ->assertSet('feedback', 'Status pesanan berhasil diperbarui menjadi Diterima.');
+
+        $this->assertSame('Diterima', $paid->fresh()->status);
+    }
+
+    public function test_pelanggan_bisa_menghapus_pesanan_yang_belum_dibayar(): void
+    {
+        $this->configureMidtrans();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261211-HAPUS',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Menunggu Pembayaran',
+            'platform_fee' => 1000,
+        ]);
+
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'QRIS',
+            'amount' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'midtrans_order_id' => 'TRX-261211-HAPUS-1-20261211120000abcd',
+            'payment_type' => 'qris',
+            'qris_qr_string' => '00020101021226670016COM.GOJEK.WWW',
+        ]);
+
+        DB::table('order_status_histories')->insert([
+            'order_id' => $order->id,
+            'changed_by' => $customer->id,
+            'status' => 'Menunggu Pembayaran',
+            'note' => 'Pesanan dibuat.',
+            'created_at' => now(),
+        ]);
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'status_code' => '200',
+                'transaction_status' => 'pending',
+                'order_id' => $payment->midtrans_order_id,
+                'gross_amount' => '24000.00',
+            ]),
+            'https://api.sandbox.midtrans.com/v2/*/cancel' => Http::response([
+                'status_code' => '200',
+                'transaction_status' => 'cancel',
+                'order_id' => $payment->midtrans_order_id,
+            ]),
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(CustomerOrders::class)
+            ->assertSee('Hapus')
+            ->call('deleteOrder', $order->id)
+            ->assertSet('orderActionType', 'success')
+            ->assertSee('Pesanan yang belum dibayar berhasil dihapus.');
+
+        $this->assertDatabaseMissing('orders', ['id' => $order->id]);
+        $this->assertDatabaseMissing('payments', ['order_id' => $order->id]);
+        $this->assertDatabaseMissing('order_status_histories', ['order_id' => $order->id]);
+
+        Http::assertSent(fn (ClientRequest $request): bool => str_ends_with($request->url(), '/cancel'));
+    }
+
+    public function test_pesanan_yang_sudah_dibayar_tidak_bisa_dihapus(): void
+    {
+        Http::fake();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261211-LUNAS',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+            'platform_fee' => 1000,
+        ]);
+
+        Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'QRIS',
+            'amount' => 24000,
+            'status' => 'Berhasil',
+            'paid_at' => now(),
+            'midtrans_order_id' => 'TRX-261211-LUNAS-1-20261211120000abcd',
+            'payment_type' => 'qris',
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(CustomerOrders::class)
+            ->assertDontSee('Hapus')
+            ->call('deleteOrder', $order->id)
+            ->assertSet('orderActionType', 'error')
+            ->assertSee('Pesanan hanya bisa dihapus sebelum pembayaran berhasil.');
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id]);
+        Http::assertNothingSent();
+    }
+
+    public function test_pesanan_tidak_bisa_dihapus_jika_midtrans_sudah_settlement(): void
+    {
+        $this->configureMidtrans();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261211-RACE',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Menunggu Pembayaran',
+            'platform_fee' => 1000,
+        ]);
+
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'QRIS',
+            'amount' => 24000,
+            'status' => 'Menunggu Pembayaran',
+            'midtrans_order_id' => 'TRX-261211-RACE-1-20261211120000abcd',
+            'payment_type' => 'qris',
+        ]);
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'status_code' => '200',
+                'transaction_status' => 'settlement',
+                'order_id' => $payment->midtrans_order_id,
+                'gross_amount' => '24000.00',
+            ]),
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(CustomerOrders::class)
+            ->call('deleteOrder', $order->id)
+            ->assertSet('orderActionType', 'error')
+            ->assertSee('pembayaran masih aktif atau gagal dibatalkan');
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id]);
+        $this->assertDatabaseHas('payments', ['order_id' => $order->id]);
+        Http::assertNotSent(fn (ClientRequest $request): bool => str_ends_with($request->url(), '/cancel'));
     }
 
     public function test_notifikasi_midtrans_menandai_pembayaran_lunas(): void
@@ -229,6 +738,33 @@ class MidtransPaymentTest extends TestCase
             'order_id' => $order->id,
             'status' => 'Menunggu Konfirmasi',
         ]);
+    }
+
+    public function test_signature_bisa_diverifikasi_dengan_signature_secret_key(): void
+    {
+        $this->configureMidtrans();
+
+        config([
+            'services.midtrans.signature_secret_key' => 'SB-Mid-signature-test',
+        ]);
+
+        $orderId = 'TRX-261208-SIGNATURE';
+        $statusCode = '200';
+        $grossAmount = '24000.00';
+
+        $payload = [
+            'order_id' => $orderId,
+            'status_code' => $statusCode,
+            'gross_amount' => $grossAmount,
+            'signature_key' => hash(
+                'sha512',
+                $orderId.$statusCode.$grossAmount.'SB-Mid-signature-test',
+            ),
+        ];
+
+        $this->assertTrue(
+            (new MidtransService)->verifySignature($payload),
+        );
     }
 
     public function test_notifikasi_dengan_signature_salah_ditolak(): void

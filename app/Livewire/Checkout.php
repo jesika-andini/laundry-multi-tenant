@@ -43,7 +43,7 @@ class Checkout extends Component
 
     public float $placedTotal = 0.0;
 
-    public ?string $paymentRedirectUrl = null;
+    public bool $showQrisModal = false;
 
     public string $paymentNotice = '';
 
@@ -202,16 +202,46 @@ class Checkout extends Component
         }
 
         try {
-            $snap = app(MidtransService::class)->createSnapTransaction($order, $payment);
-            $this->paymentRedirectUrl = $snap['redirect_url'] ?? null;
-            $this->paymentNotice = $this->paymentRedirectUrl
-                ? 'Pesanan berhasil dibuat. Lanjutkan pembayaran QRIS melalui tombol di bawah.'
-                : 'Pesanan berhasil dibuat, tetapi tautan pembayaran QRIS belum tersedia.';
+            app(MidtransService::class)->createQrisTransaction($order, $payment);
+            $this->showQrisModal = true;
+            $this->paymentNotice = 'Pesanan berhasil dibuat. Silakan scan QRIS untuk menyelesaikan pembayaran.';
         } catch (\Throwable $exception) {
             report($exception);
 
-            $this->paymentNotice = 'Pesanan sudah tersimpan, tetapi tautan pembayaran QRIS gagal dibuat. Silakan coba lagi dari halaman detail pesanan atau hubungi mitra.';
+            $this->paymentNotice = 'Pesanan sudah tersimpan, tetapi kode pembayaran QRIS gagal dibuat. Silakan coba lagi dari halaman detail pesanan atau hubungi mitra.';
         }
+    }
+
+    public function openQrisModal(): void
+    {
+        $this->showQrisModal = true;
+    }
+
+    public function closeQrisModal(): void
+    {
+        $this->showQrisModal = false;
+    }
+
+    public function refreshQrisStatus(): void
+    {
+        $payment = Payment::query()->withoutGlobalScope('tenant')->find($this->paymentId);
+
+        if (! $payment) {
+            return;
+        }
+
+        $synced = app(MidtransService::class)->syncPaymentStatus($payment);
+        $payment->refresh();
+
+        if ($payment->status === 'Berhasil') {
+            $this->paymentNotice = 'Pembayaran QRIS berhasil. Pesanan menunggu konfirmasi mitra.';
+
+            return;
+        }
+
+        $this->paymentNotice = $synced
+            ? 'Status pembayaran diperbarui: '.$payment->status.'.'
+            : 'Status pembayaran belum berubah. Coba lagi beberapa saat.';
     }
 
     public function services(): Collection
@@ -280,11 +310,26 @@ class Checkout extends Component
 
         abort_unless($tenant && $tenant->status === 'Aktif', 404);
 
+        $payment = $this->paymentId
+            ? Payment::query()->withoutGlobalScope('tenant')->find($this->paymentId)
+            : null;
+
+        $order = $this->orderId
+            ? Order::query()->withoutGlobalScope('tenant')->find($this->orderId)
+            : null;
+
         return view('livewire.checkout', [
             'tenant' => $tenant,
             'services' => $this->services(),
             'selectedService' => $this->selectedService(),
             'midtransReady' => app(MidtransService::class)->isConfigured(),
+            'qrisQrString' => $payment?->qris_qr_string,
+            'qrisImageUrl' => $payment?->qris_image_url,
+            'qrisStatus' => $payment?->status ?? 'Menunggu Pembayaran',
+            'qrisExpiresAt' => $payment?->expires_at,
+            'qrisPaid' => $payment?->status === 'Berhasil',
+            'orderStatus' => $order?->status ?? 'Menunggu Pembayaran',
+            'expiryMinutes' => MidtransService::QRIS_EXPIRY_MINUTES,
         ]);
     }
 

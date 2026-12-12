@@ -28,6 +28,10 @@
         </div>
     </section>
 
+    @if ($feedback !== '' && ! $showOrderModal)
+        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[10px] font-semibold text-amber-800">{{ $feedback }}</div>
+    @endif
+
     <section id="pendapatan" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
             <div class="flex items-start justify-between gap-3">
@@ -216,7 +220,7 @@
                                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h6"/></svg>
                                 </div>
                                 <p class="mt-2 text-xs font-extrabold text-slate-600">Belum ada pesanan pada filter ini</p>
-                                <p class="mt-1 text-[10px] text-slate-400">Pesanan baru akan muncul otomatis di sini.</p>
+                                <p class="mt-1 text-[10px] text-slate-400">Pesanan baru muncul otomatis setelah pembayaran pelanggan berhasil.</p>
                             </td>
                         </tr>
                     @endforelse

@@ -174,4 +174,42 @@
             </div>
         </div>
     </section>
+
+    @if ($showSuccessModal)
+        <div class="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" wire:key="partner-success-modal" role="dialog" aria-modal="true" aria-labelledby="partner-success-title">
+            <button type="button" class="absolute inset-0 h-full w-full cursor-default" wire:click="closeSuccessModal" aria-label="Tutup popup pendaftaran berhasil"></button>
+
+            <div class="relative z-10 w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+                <div class="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-600 px-6 pb-8 pt-7 text-center text-white">
+                    <button type="button" wire:click="closeSuccessModal" class="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25" aria-label="Tutup">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                    <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white/15 ring-8 ring-white/10">
+                        <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <h2 id="partner-success-title" class="mt-4 text-2xl font-extrabold tracking-tight">Pendaftaran Berhasil!</h2>
+                    <p class="mt-2 text-sm text-emerald-50">Formulir calon tenant sudah terkirim ke Super Admin.</p>
+                </div>
+
+                <div class="p-6">
+                    <p class="text-center text-xs leading-6 text-slate-500">Tim LaundryMap akan memverifikasi data outlet kamu dalam 1×24 jam kerja. Setelah disetujui, outlet akan tampil di direktori dan akun mitra bisa digunakan.</p>
+
+                    <div class="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
+                        <p class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-emerald-700">Ringkasan Pendaftaran</p>
+                        <div class="mt-2 space-y-1.5 text-[11px]">
+                            <div class="flex justify-between gap-3"><span class="text-slate-500">Nama laundry</span><span class="text-right font-bold text-slate-800">{{ $successTenantName }}</span></div>
+                            <div class="flex justify-between gap-3"><span class="text-slate-500">Nama pemilik</span><span class="text-right font-bold text-slate-800">{{ $successOwner }}</span></div>
+                            <div class="flex justify-between gap-3"><span class="text-slate-500">Email akun</span><span class="text-right font-bold text-slate-800">{{ $successEmail }}</span></div>
+                            <div class="flex justify-between gap-3"><span class="text-slate-500">Status</span><span class="rounded-full bg-amber-100 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-amber-700">Pending</span></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 flex flex-col gap-2 sm:flex-row">
+                        <button type="button" wire:click="closeSuccessModal" class="inline-flex flex-1 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">Tutup</button>
+                        <a href="{{ route('customer.home') }}" class="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-blue-200 hover:text-blue-600">Kembali ke Beranda</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

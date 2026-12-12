@@ -73,7 +73,7 @@
                                         <p class="text-[10px] font-extrabold text-slate-900">{{ $tenant->name }}</p>
                                         <p class="mt-0.5 text-[9px] text-slate-400">ID {{ $tenant->id }} &middot; {{ $tenant->owner ?: 'Pemilik belum diisi' }}</p>
                                         <p class="mt-1 text-[8px] font-semibold {{ $tenantAdmin ? 'text-teal-600' : 'text-amber-600' }}">
-                                            {{ $tenantAdmin ? 'Login: '.$tenantAdmin->email : 'Akun login belum dibuat' }}
+                                            {{ $tenantAdmin ? 'Login: '.$tenantAdmin->email : ($tenant->status === 'Pending' ? 'Akun dibuat setelah aktivasi' : 'Akun login belum dibuat') }}
                                         </p>
                                         <p class="mt-1 text-[8px] text-slate-400 md:hidden">{{ $tenant->phone ?: '-' }} &middot; {{ $tenant->address ?: '-' }}</p>
                                     </div>
@@ -102,6 +102,8 @@
                                 <div class="flex flex-wrap justify-end gap-2">
                                     @if ($tenantAdmin)
                                         <a href="{{ route('admin.tenant-admins.edit', $tenantAdmin->id) }}" class="rounded-lg bg-teal-50 px-3 py-2 text-[9px] font-extrabold text-teal-700 transition hover:bg-teal-100">Akun</a>
+                                    @elseif ($tenant->status === 'Pending')
+                                        <span class="rounded-lg bg-amber-50 px-3 py-2 text-[9px] font-extrabold text-amber-700">Menunggu aktivasi</span>
                                     @else
                                         <a href="{{ route('admin.tenant-admins.create', ['tenant_id' => $tenant->id]) }}" class="rounded-lg bg-amber-50 px-3 py-2 text-[9px] font-extrabold text-amber-700 transition hover:bg-amber-100">+ Akun</a>
                                     @endif

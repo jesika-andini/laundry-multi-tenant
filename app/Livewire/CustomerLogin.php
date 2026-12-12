@@ -45,6 +45,29 @@ class CustomerLogin extends Component
             return;
         }
 
+        $user = Auth::user();
+
+        if ($user->status !== 'Aktif') {
+            Auth::logout();
+            session()->regenerateToken();
+
+            $this->addError('email', 'Akun belum aktif. Tunggu persetujuan Super Admin.');
+
+            return;
+        }
+
+        if (
+            in_array($user->role, ['tenant', 'tenant_admin'], true)
+            && $user->tenant?->status !== 'Aktif'
+        ) {
+            Auth::logout();
+            session()->regenerateToken();
+
+            $this->addError('email', 'Tenant laundry belum diaktifkan oleh Super Admin.');
+
+            return;
+        }
+
         session()->regenerate();
 
         $destination = match (Auth::user()->role) {

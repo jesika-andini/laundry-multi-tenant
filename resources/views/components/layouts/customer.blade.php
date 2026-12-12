@@ -244,37 +244,94 @@
     </footer>
 
     <script>
-        const mobileMenuButton = document.getElementById('mobile-menu-button');
-        const mobileMenu = document.getElementById('mobile-menu');
-
-        mobileMenuButton?.addEventListener('click', () => {
-            mobileMenu?.classList.toggle('hidden');
-        });
-
-        const userMenuButton = document.getElementById('customer-user-menu-button');
-        const userMenuPanel = document.getElementById('customer-user-menu-panel');
-
-        userMenuButton?.addEventListener('click', (event) => {
-            event.stopPropagation();
-
-            const isOpen = !userMenuPanel?.classList.contains('hidden');
-
-            userMenuPanel?.classList.toggle('hidden', isOpen);
-            userMenuButton?.setAttribute('aria-expanded', String(!isOpen));
-        });
-
-        document.addEventListener('click', (event) => {
-            if (
-                userMenuPanel
-                && !userMenuPanel.classList.contains('hidden')
-                && !userMenuPanel.contains(event.target)
-                && !userMenuButton?.contains(event.target)
-            ) {
-                userMenuPanel.classList.add('hidden');
-                userMenuButton?.setAttribute('aria-expanded', 'false');
+        (() => {
+            if (window.__laundryMapHeaderMenuBound) {
+                return;
             }
-        });
+
+            window.__laundryMapHeaderMenuBound = true;
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton?.addEventListener('click', () => {
+                mobileMenu?.classList.toggle('hidden');
+            });
+
+            const userMenuButton = document.getElementById('customer-user-menu-button');
+            const userMenuPanel = document.getElementById('customer-user-menu-panel');
+
+            userMenuButton?.addEventListener('click', (event) => {
+                event.stopPropagation();
+
+                const isOpen = !userMenuPanel?.classList.contains('hidden');
+
+                userMenuPanel?.classList.toggle('hidden', isOpen);
+                userMenuButton?.setAttribute('aria-expanded', String(!isOpen));
+            });
+
+            document.addEventListener('click', (event) => {
+                if (
+                    userMenuPanel
+                    && !userMenuPanel.classList.contains('hidden')
+                    && !userMenuPanel.contains(event.target)
+                    && !userMenuButton?.contains(event.target)
+                ) {
+                    userMenuPanel.classList.add('hidden');
+                    userMenuButton?.setAttribute('aria-expanded', 'false');
+                }
+            });
+        })();
     </script>
+    <script>
+        (() => {
+            if (window.__laundryMapQrisCountdownBound) {
+                return;
+            }
+
+            window.__laundryMapQrisCountdownBound = true;
+
+            const updateQrisCountdowns = () => {
+                document.querySelectorAll('[data-qris-expires-at]').forEach((element) => {
+                    const expiresAt = new Date(element.dataset.qrisExpiresAt).getTime();
+
+                    if (Number.isNaN(expiresAt)) {
+                        return;
+                    }
+
+                    const remaining = expiresAt - Date.now();
+
+                    if (remaining <= 0) {
+                        element.textContent = 'kedaluwarsa';
+                        return;
+                    }
+
+                    const totalSeconds = Math.floor(remaining / 1000);
+                    const hours = Math.floor(totalSeconds / 3600);
+                    const minutes = Math.floor((totalSeconds % 3600) / 60);
+                    const seconds = totalSeconds % 60;
+
+                    element.textContent = hours > 0
+                        ? `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+                        : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                });
+            };
+
+            const bootQrisUi = () => {
+                updateQrisCountdowns();
+
+                window.setInterval(updateQrisCountdowns, 1000);
+                window.addEventListener('load', updateQrisCountdowns);
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bootQrisUi, { once: true });
+            } else {
+                bootQrisUi();
+            }
+        })();
+    </script>
+
     @livewireScripts
 </body>
 </html>

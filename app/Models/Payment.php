@@ -20,6 +20,8 @@ class Payment extends Model
         'snap_token',
         'snap_redirect_url',
         'payment_type',
+        'qris_qr_string',
+        'qris_image_url',
         'fraud_status',
         'expires_at',
         'raw_response',

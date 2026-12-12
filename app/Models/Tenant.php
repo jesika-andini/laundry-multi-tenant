@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -65,6 +66,84 @@ class Tenant extends Model
 
             $tenant->status = $tenant->status ?: 'Pending';
         });
+
+        // Akun pengelola hanya ada setelah tenant diaktifkan Super Admin.
+        static::updated(function (Tenant $tenant): void {
+            if ($tenant->wasChanged('status')) {
+                $tenant->syncAdminAccounts();
+            }
+        });
+    }
+
+    public function syncAdminAccounts(): void
+    {
+        if ($this->status === 'Aktif') {
+            $this->provisionAdminAccounts();
+
+            return;
+        }
+
+        if ($this->status === 'Pending') {
+            $this->moveAdminAccountsToRegistration();
+
+            return;
+        }
+
+        $this->adminUsers()->update(['status' => 'Nonaktif']);
+    }
+
+    private function provisionAdminAccounts(): void
+    {
+        foreach ($this->adminRegistrations()->get() as $registration) {
+            $existing = User::query()
+                ->where('email', $registration->email)
+                ->first();
+
+            if ($existing && (int) $existing->tenant_id !== (int) $this->id) {
+                continue;
+            }
+
+            if ($existing) {
+                $existing->update([
+                    'tenant_id' => $this->id,
+                    'name' => $registration->name,
+                    'phone' => $registration->phone,
+                    'role' => 'tenant_admin',
+                    'status' => 'Aktif',
+                ]);
+            } else {
+                User::query()->create([
+                    'tenant_id' => $this->id,
+                    'name' => $registration->name,
+                    'email' => $registration->email,
+                    'phone' => $registration->phone,
+                    'password' => $registration->password,
+                    'role' => 'tenant_admin',
+                    'status' => 'Aktif',
+                ]);
+            }
+
+            $registration->delete();
+        }
+
+        $this->adminUsers()->update(['status' => 'Aktif']);
+    }
+
+    private function moveAdminAccountsToRegistration(): void
+    {
+        foreach ($this->adminUsers()->get() as $user) {
+            DB::table('tenant_admin_registrations')->insertOrIgnore([
+                'tenant_id' => $this->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'password' => $user->getRawOriginal('password'),
+                'created_at' => $user->created_at,
+                'updated_at' => now(),
+            ]);
+
+            $user->delete();
+        }
     }
 
     public function imageUrl(): ?string
@@ -98,6 +177,11 @@ class Tenant extends Model
     {
         return $this->hasMany(User::class)
             ->whereIn('role', ['tenant_admin', 'tenant']);
+    }
+
+    public function adminRegistrations(): HasMany
+    {
+        return $this->hasMany(TenantAdminRegistration::class);
     }
 
     public function services(): HasMany
