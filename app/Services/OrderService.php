@@ -19,7 +19,11 @@ class OrderService
 
     public function canDeleteUnpaid(Order $order): bool
     {
-        if (strtolower(trim((string) $order->status)) !== 'menunggu pembayaran') {
+        $status = strtolower(trim((string) $order->status));
+        $isWaitingPayment = $status === 'menunggu pembayaran';
+        $isUnconfirmedCashOnDelivery = $this->isCashOnDelivery($order) && $status === 'menunggu konfirmasi';
+
+        if (! $isWaitingPayment && ! $isUnconfirmedCashOnDelivery) {
             return false;
         }
 
@@ -38,10 +42,15 @@ class OrderService
         }
 
         $payments = $this->payments($order);
+        $isCashOnDelivery = $this->isCashOnDelivery($order);
 
         foreach ($payments as $payment) {
             if ($this->paymentIsPaid($payment)) {
                 return false;
+            }
+
+            if ($isCashOnDelivery) {
+                continue;
             }
 
             if (in_array(strtolower((string) $payment->status), self::INACTIVE_PAYMENT_STATUSES, true)) {

@@ -782,6 +782,91 @@ class MidtransPaymentTest extends TestCase
         Http::assertSent(fn (ClientRequest $request): bool => str_ends_with($request->url(), '/cancel'));
     }
 
+    public function test_pelanggan_bisa_menghapus_pesanan_cod_sebelum_dikonfirmasi_mitra(): void
+    {
+        Http::fake();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-COD-BELUM-KONFIRMASI',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'COD',
+            'payment_status' => 'Menunggu Pembayaran',
+        ]);
+
+        Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'COD',
+            'amount' => 24000,
+            'status' => 'Menunggu Pembayaran',
+        ]);
+
+        DB::table('order_status_histories')->insert([
+            'order_id' => $order->id,
+            'changed_by' => $customer->id,
+            'status' => 'Menunggu Konfirmasi',
+            'note' => 'Pesanan COD dibuat dan menunggu konfirmasi mitra.',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(CustomerOrders::class)
+            ->assertSee('Hapus')
+            ->call('deleteOrder', $order->id)
+            ->assertSet('orderActionType', 'success')
+            ->assertSee('Pesanan yang belum dibayar berhasil dihapus.');
+
+        $this->assertDatabaseMissing('orders', ['id' => $order->id]);
+        $this->assertDatabaseMissing('payments', ['order_id' => $order->id]);
+        $this->assertDatabaseMissing('order_status_histories', ['order_id' => $order->id]);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_pesanan_cod_yang_sudah_dikonfirmasi_mitra_tidak_bisa_dihapus(): void
+    {
+        Http::fake();
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-COD-SUDAH-KONFIRMASI',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Diterima',
+            'payment_method' => 'COD',
+            'payment_status' => 'Menunggu Pembayaran',
+        ]);
+
+        Payment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'COD',
+            'amount' => 24000,
+            'status' => 'Menunggu Pembayaran',
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(CustomerOrders::class)
+            ->assertDontSee('Hapus')
+            ->call('deleteOrder', $order->id)
+            ->assertSet('orderActionType', 'error')
+            ->assertSee('Pesanan hanya bisa dihapus sebelum pembayaran berhasil.');
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id]);
+        $this->assertDatabaseHas('payments', ['order_id' => $order->id]);
+
+        Http::assertNothingSent();
+    }
+
     public function test_pesanan_yang_sudah_dibayar_tidak_bisa_dihapus(): void
     {
         Http::fake();
