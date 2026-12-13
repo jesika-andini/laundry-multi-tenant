@@ -143,7 +143,6 @@
                 @foreach ([
                     'semua' => ['Semua', $allOrdersCount],
                     'konfirmasi' => ['Perlu Konfirmasi', $confirmationOrdersCount],
-                    'dicuci' => ['Sedang Dicuci', $washingOrdersCount],
                 ] as $key => [$label, $count])
                     <button type="button" wire:click="setOrderFilter('{{ $key }}')" class="rounded-md px-3 py-1.5 text-[9px] font-extrabold transition {{ $orderFilter === $key ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-blue-700' }}">{{ $label }} ({{ $count }})</button>
                 @endforeach
