@@ -73,6 +73,10 @@
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
                         Laporan Omzet
                     </a>
+                    <a href="{{ route('admin.payouts.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[11px] font-bold transition {{ request()->routeIs('admin.payouts.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-teal-700' }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7h18M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M16 14h2"/></svg>
+                        Penyaluran Dana
+                    </a>
                     <a href="{{ route('admin.complaints.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[11px] font-bold transition {{ request()->routeIs('admin.complaints.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-teal-700' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a3 3 0 0 1 3-3h11a4 4 0 0 1 4 4v8Z"/><path d="M8 9h8M8 13h5"/></svg>
                         Komplain

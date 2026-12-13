@@ -5,8 +5,10 @@ namespace App\Livewire;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Tenant;
+use App\Models\TenantPayout;
 use App\Services\OrderService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -252,14 +254,40 @@ class TenantDashboard extends Component
             return;
         }
 
-        $order->update(['status' => $nextStatus]);
+        DB::transaction(function () use ($order, $nextStatus, $note): void {
+            $order->update(['status' => $nextStatus]);
 
-        OrderStatusHistory::create([
-            'order_id' => $order->id,
-            'status' => $nextStatus,
-            'note' => $note,
-            'changed_by' => Auth::id(),
-        ]);
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'status' => $nextStatus,
+                'note' => $note,
+                'changed_by' => Auth::id(),
+            ]);
+
+            if ($nextStatus !== 'Selesai' || stripos((string) $order->payment_method, 'QRIS') === false) {
+                return;
+            }
+
+            $paymentStatus = strtolower(trim((string) $order->payment_status));
+
+            if (! in_array($paymentStatus, ['lunas', 'paid', 'settlement', 'success', 'berhasil'], true)) {
+                return;
+            }
+
+            $grossAmount = (float) $order->total_price;
+            $platformFee = (float) $order->platform_fee;
+
+            TenantPayout::query()->firstOrCreate(
+                ['order_id' => $order->id],
+                [
+                    'tenant_id' => $order->tenant_id,
+                    'gross_amount' => $grossAmount,
+                    'platform_fee' => $platformFee,
+                    'net_amount' => max(0, $grossAmount - $platformFee),
+                    'status' => 'Menunggu Penyaluran',
+                ],
+            );
+        });
 
         $this->selectedOrderId = $order->id;
         $this->feedback = 'Status pesanan berhasil diperbarui menjadi '.$nextStatus.'.';

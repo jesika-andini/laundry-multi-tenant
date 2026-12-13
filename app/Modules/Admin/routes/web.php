@@ -4,6 +4,7 @@ use App\Livewire\Admin\AdminDashboard;
 use App\Livewire\Admin\ComplaintOversight;
 use App\Livewire\Admin\RevenueReport;
 use App\Livewire\Admin\TenantManager;
+use App\Livewire\Admin\TenantPayouts;
 use App\Modules\Admin\Http\Controllers\AdminTenantUserController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,7 @@ Route::middleware(['web', 'auth', 'superadmin'])
         Route::get('/', AdminDashboard::class)->name('dashboard');
         Route::get('/tenants', TenantManager::class)->name('tenants.index');
         Route::get('/omzet', RevenueReport::class)->name('revenue.index');
+        Route::get('/penyaluran', TenantPayouts::class)->name('payouts.index');
         Route::get('/complaints', ComplaintOversight::class)->name('complaints.index');
     });
 

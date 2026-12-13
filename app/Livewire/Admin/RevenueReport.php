@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Order;
 use App\Models\Tenant;
+use App\Models\TenantPayout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
@@ -74,6 +75,14 @@ class RevenueReport extends Component
             ->where('status', 'Selesai')
             ->sum('platform_fee');
 
+        $pendingPayout = (float) TenantPayout::query()
+            ->where('status', 'Menunggu Penyaluran')
+            ->sum('net_amount');
+
+        $paidPayout = (float) TenantPayout::query()
+            ->where('status', 'Tersalurkan')
+            ->sum('net_amount');
+
         $availableMonths = collect(range(0, 11))
             ->map(function (int $offset): array {
                 $date = now()->startOfMonth()->subMonths($offset);
@@ -136,6 +145,8 @@ class RevenueReport extends Component
             'averageOrder' => $averageOrder,
             'platformFee' => $platformFee,
             'totalPlatformFee' => $totalPlatformFee,
+            'pendingPayout' => $pendingPayout,
+            'paidPayout' => $paidPayout,
             'availableMonths' => $availableMonths,
             'revenueTrend' => $revenueTrend,
             'maxTrendRevenue' => $maxTrendRevenue,
