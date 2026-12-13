@@ -102,9 +102,7 @@ class CustomerOrders extends Component
     public function statusLabel(string $status): string
     {
         return match ($status) {
-            'Pesanan Dibuat' => 'Menunggu Konfirmasi Mitra',
-            'Menunggu Pembayaran' => 'Menunggu Pembayaran',
-            'Menunggu Konfirmasi' => 'Menunggu Konfirmasi Mitra',
+            'Pesanan Dibuat', 'Menunggu Pembayaran', 'Menunggu Konfirmasi' => 'Menunggu Pembayaran',
             'Diterima', 'Dicuci', 'Dikeringkan', 'Disetrika' => 'Sedang Diproses',
             'Siap Diambil' => 'Siap Diambil di Outlet',
             'Selesai' => 'Selesai',
@@ -117,7 +115,7 @@ class CustomerOrders extends Component
         return match ($status) {
             'Selesai' => 'bg-emerald-100 text-emerald-700',
             'Dicuci', 'Dikeringkan', 'Disetrika', 'Siap Diambil' => 'bg-blue-100 text-blue-700',
-            'Diterima', 'Menunggu Konfirmasi' => 'bg-indigo-100 text-indigo-700',
+            'Diterima' => 'bg-indigo-100 text-indigo-700',
             default => 'bg-amber-100 text-amber-700',
         };
     }
@@ -129,6 +127,28 @@ class CustomerOrders extends Component
 
     public function progressForStatus(string $status): int
     {
+        if ($this->isPreProcessStatus($status)) {
+            return 0;
+        }
+
         return $this->stepForStatus($status) === 2 ? 100 : 50;
+    }
+
+    public function progressLabelForStatus(string $status): string
+    {
+        if ($this->isPreProcessStatus($status)) {
+            return 'Menunggu Pembayaran';
+        }
+
+        if ($status === 'Selesai') {
+            return 'Selesai';
+        }
+
+        return $this->stepForStatus($status) === 2 ? 'Siap Diambil' : 'Sedang Diproses';
+    }
+
+    private function isPreProcessStatus(string $status): bool
+    {
+        return in_array($status, ['Pesanan Dibuat', 'Menunggu Pembayaran', 'Menunggu Konfirmasi'], true);
     }
 }

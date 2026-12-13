@@ -87,7 +87,7 @@
 
                             <div class="mt-4">
                                 <div class="flex items-center justify-between gap-2 text-[10px] font-semibold text-slate-500">
-                                    <span><?php echo e($order->status === 'Selesai' ? 'Selesai' : ($step === 2 ? 'Siap Diambil' : 'Sedang Diproses')); ?></span>
+                                    <span><?php echo e($this->progressLabelForStatus($order->status)); ?></span>
                                     <span class="font-extrabold text-blue-700"><?php echo e($progress); ?>%</span>
                                 </div>
                                 <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">

@@ -51,8 +51,13 @@
                             <p class="mt-1 text-[11px] text-slate-500">Pemantauan tersedia saat cucian sedang diproses dan saat siap diambil atau selesai.</p>
                         </div>
                         <div class="rounded-xl bg-blue-50 px-3.5 py-2 text-right">
-                            <p class="text-[9px] font-extrabold uppercase tracking-[0.12em] text-blue-500">Tahap {{ $currentStep }} dari 2</p>
-                            <p class="text-lg font-extrabold leading-none text-blue-700">{{ $progress }}%</p>
+                            @if ($preProcess)
+                                <p class="text-[9px] font-extrabold uppercase tracking-[0.12em] text-amber-500">Status</p>
+                                <p class="text-[11px] font-extrabold leading-5 text-amber-700">{{ $waitingPayment ? 'Belum dibayar' : 'Belum diproses' }}</p>
+                            @else
+                                <p class="text-[9px] font-extrabold uppercase tracking-[0.12em] text-blue-500">Tahap {{ $currentStep }} dari 2</p>
+                                <p class="text-lg font-extrabold leading-none text-blue-700">{{ $progress }}%</p>
+                            @endif
                         </div>
                     </div>
 
@@ -66,6 +71,7 @@
                                 $circle = match ($step['state']) {
                                     'done' => 'border-emerald-500 bg-emerald-500 text-white',
                                     'active' => 'border-blue-600 bg-blue-600 text-white ring-4 ring-blue-100',
+                                    'waiting' => 'border-amber-400 bg-amber-100 text-amber-600 ring-4 ring-amber-50',
                                     default => 'border-slate-200 bg-white text-slate-300',
                                 };
                                 $line = $step['state'] === 'done' ? 'bg-emerald-200' : 'bg-slate-200';
@@ -80,6 +86,8 @@
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg>
                                     @elseif ($step['state'] === 'active')
                                         <span class="h-2.5 w-2.5 rounded-full bg-white"></span>
+                                    @elseif ($step['state'] === 'waiting')
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                                     @else
                                         <span class="text-[10px] font-extrabold">{{ $step['number'] }}</span>
                                     @endif
@@ -90,16 +98,22 @@
                                         <h3 class="text-xs font-extrabold {{ $title }}">{{ $step['title'] }}</h3>
                                         @if ($step['state'] === 'active')
                                             <span class="rounded-full px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide {{ $currentStep === 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700' }}">{{ $currentStep === 2 ? 'Siap diambil' : 'Sedang berjalan' }}</span>
+                                        @elseif ($step['state'] === 'waiting')
+                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-amber-700">{{ $waitingPayment ? 'Belum dibayar' : 'Belum diproses' }}</span>
                                         @elseif ($step['state'] === 'pending')
                                             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-slate-400">Menunggu</span>
                                         @endif
                                     </div>
                                     <p class="mt-1 text-[11px] leading-5 {{ $step['state'] === 'pending' ? 'text-slate-400' : 'text-slate-500' }}">{{ $step['description'] }}</p>
-                                    <p class="mt-1.5 text-[10px] font-semibold {{ $step['state'] === 'active' ? 'text-blue-600' : 'text-slate-400' }}">{{ $step['time'] }}</p>
+                                    <p class="mt-1.5 text-[10px] font-semibold {{ $step['state'] === 'active' ? 'text-blue-600' : ($step['state'] === 'waiting' ? 'text-amber-600' : 'text-slate-400') }}">{{ $step['time'] }}</p>
 
                                     @if ($step['state'] === 'active')
                                         <div class="mt-3 rounded-xl border px-3.5 py-3 {{ $currentStep === 2 ? 'border-emerald-100 bg-emerald-50/70' : 'border-blue-100 bg-blue-50/70' }}">
                                             <p class="text-[10px] leading-4 {{ $currentStep === 2 ? 'text-emerald-700' : 'text-blue-700/80' }}">{{ $currentStep === 2 ? 'Cucian sudah siap. Silakan ambil langsung di outlet mitra.' : 'Mitra sedang memproses cucianmu. Status akan diperbarui oleh mitra.' }}</p>
+                                        </div>
+                                    @elseif ($step['state'] === 'waiting')
+                                        <div class="mt-3 rounded-xl border border-amber-100 bg-amber-50/70 px-3.5 py-3">
+                                            <p class="text-[10px] leading-4 text-amber-700">{{ $waitingPayment ? 'Pembayaran belum diterima. Selesaikan QRIS untuk memulai proses.' : 'Pesanan sudah dibayar dan menunggu konfirmasi mitra.' }}</p>
                                         </div>
                                     @endif
                                 </div>
@@ -254,23 +268,65 @@
                     </div>
                 </div>
 
-                <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-                    <div class="relative h-28 overflow-hidden bg-gradient-to-br from-[#dbeafe] via-[#e0f2fe] to-[#dcfce7]">
-                        <div class="absolute inset-0 opacity-60" style="background-image: linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px); background-size: 26px 26px;"></div>
-                        <div class="absolute left-[22%] top-0 h-full w-5 rotate-12 bg-white/70"></div>
-                        <div class="absolute left-0 top-[58%] h-4 w-full -rotate-3 bg-white/70"></div>
-                        <span class="absolute left-1/2 top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-blue-600 text-white shadow-lg">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                        </span>
-                    </div>
+                @php
+                    $outlet = $order->tenant;
+                    $outletHasCoordinates = $outlet?->hasCoordinates() ?? false;
+                    $outletMapsUrl = $outlet && ($outletHasCoordinates || filled($outlet->address))
+                        ? $outlet->mapsDirectionsUrl()
+                        : null;
+                    $outletName = $outlet?->name ?? 'Mitra Laundry';
+                    $outletAddress = $outlet?->address ?: 'Alamat outlet akan dikonfirmasi oleh mitra.';
+                @endphp
+
+                <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                    @if ($outletHasCoordinates)
+                        <div
+                            id="tenant-outlet-map"
+                            wire:ignore
+                            class="relative z-0 h-44 w-full cursor-pointer bg-slate-100"
+                            data-latitude="{{ $outlet->latitude }}"
+                            data-longitude="{{ $outlet->longitude }}"
+                            data-maps-url="{{ $outletMapsUrl }}"
+                            data-outlet-name="{{ $outletName }}"
+                            data-outlet-address="{{ $outletAddress }}"
+                            role="link"
+                            tabindex="0"
+                            aria-label="Buka rute ke {{ $outletName }} di Google Maps"
+                        ></div>
+                        <span class="pointer-events-none absolute bottom-3 left-3 z-[500] rounded-md bg-white/95 px-2.5 py-1 text-[9px] font-extrabold text-slate-600 shadow ring-1 ring-slate-200">Klik peta untuk membuka rute</span>
+                    @else
+                        <div class="relative h-44 overflow-hidden bg-gradient-to-br from-[#dbeafe] via-[#e0f2fe] to-[#dcfce7]">
+                            <div class="absolute inset-0 opacity-60" style="background-image: linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px); background-size: 26px 26px;"></div>
+                            <div class="absolute left-[22%] top-0 h-full w-5 rotate-12 bg-white/70"></div>
+                            <div class="absolute left-0 top-[58%] h-4 w-full -rotate-3 bg-white/70"></div>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+                                <span class="grid h-10 w-10 place-items-center rounded-full border-4 border-white bg-blue-600 text-white shadow-lg">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-5.5 2V6L9 4l6 2 5.5-2v16L15 22l-6-2Z"/><path d="M9 4v16M15 6v16"/></svg>
+                                </span>
+                                <span class="mt-2 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-extrabold text-slate-700 shadow">Lokasi berdasarkan alamat outlet</span>
+                                <span class="mt-1 line-clamp-2 max-w-[85%] text-[9px] font-semibold leading-4 text-slate-500">{{ $outletAddress }}</span>
+                            </div>
+                            @if ($outletMapsUrl)
+                                <a href="{{ $outletMapsUrl }}" target="_blank" rel="noopener noreferrer" class="absolute inset-0" aria-label="Buka {{ $outletName }} di Google Maps"></a>
+                            @endif
+                        </div>
+                    @endif
                     <div class="p-5">
                         <p class="text-[9px] font-extrabold uppercase tracking-[0.12em] text-slate-400">Lokasi Outlet Mitra</p>
-                        <p class="mt-1 text-xs font-extrabold text-slate-900">{{ $order->tenant?->name ?? 'Mitra Laundry' }}</p>
-                        <p class="mt-1 text-[10px] leading-4 text-slate-500">{{ $order->tenant?->address ?: 'Alamat outlet akan dikonfirmasi oleh mitra.' }}</p>
+                        <p class="mt-1 text-xs font-extrabold text-slate-900">{{ $outletName }}</p>
+                        <p class="mt-1 text-[10px] leading-4 text-slate-500">{{ $outletAddress }}</p>
                         <div class="mt-2 flex items-center justify-between gap-2 text-[10px]">
                             <span class="font-semibold text-slate-500">Jam operasional</span>
                             <span class="font-extrabold text-emerald-600">Buka • 08.00–21.00</span>
                         </div>
+                        @if ($outletMapsUrl)
+                            <a href="{{ $outletMapsUrl }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2.5 text-[10px] font-extrabold text-white shadow-sm transition hover:bg-blue-700">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                {{ $outletHasCoordinates ? 'Lihat Rute ke Outlet' : 'Buka di Google Maps' }}
+                            </a>
+                        @else
+                            <p class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-center text-[9px] font-semibold text-slate-400">Lokasi outlet belum tersedia.</p>
+                        @endif
                     </div>
                 </div>
             </aside>
@@ -330,5 +386,94 @@
                 </div>
             </div>
         </div>
+    @endif
+
+    @if ($outletHasCoordinates)
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            (() => {
+                const bootOutletMap = () => {
+                    const element = document.getElementById('tenant-outlet-map');
+
+                    if (!element || element.dataset.mapReady === '1' || typeof window.L === 'undefined') {
+                        return;
+                    }
+
+                    const latitude = Number.parseFloat(element.dataset.latitude);
+                    const longitude = Number.parseFloat(element.dataset.longitude);
+
+                    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                        return;
+                    }
+
+                    element.dataset.mapReady = '1';
+
+                    const map = window.L.map(element, {
+                        scrollWheelZoom: false,
+                        zoomControl: true,
+                    }).setView([latitude, longitude], 16);
+
+                    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap contributors',
+                    }).addTo(map);
+
+                    const icon = window.L.divIcon({
+                        className: '',
+                        html: '<div style="display:grid;width:36px;height:36px;place-items:center;border-radius:9999px;border:4px solid #fff;background:#2563eb;box-shadow:0 8px 20px rgba(15,23,42,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>',
+                        iconSize: [36, 36],
+                        iconAnchor: [18, 36],
+                        popupAnchor: [0, -36],
+                    });
+
+                    const marker = window.L.marker([latitude, longitude], {
+                        icon,
+                        title: element.dataset.outletName || 'Outlet',
+                    }).addTo(map);
+
+                    const popup = document.createElement('div');
+                    const popupTitle = document.createElement('p');
+                    popupTitle.textContent = element.dataset.outletName || 'Outlet';
+                    popupTitle.style.cssText = 'margin:0;font-size:12px;font-weight:800;color:#0f172a;';
+                    const popupAddress = document.createElement('p');
+                    popupAddress.textContent = element.dataset.outletAddress || '';
+                    popupAddress.style.cssText = 'margin:4px 0 0;font-size:10px;line-height:1.4;color:#64748b;';
+                    popup.append(popupTitle, popupAddress);
+                    marker.bindPopup(popup);
+
+                    const openMaps = () => {
+                        if (element.dataset.mapsUrl) {
+                            window.open(element.dataset.mapsUrl, '_blank', 'noopener,noreferrer');
+                        }
+                    };
+
+                    map.on('click', openMaps);
+
+                    marker.on('click', (event) => {
+                        if (event.originalEvent) {
+                            window.L.DomEvent.stopPropagation(event.originalEvent);
+                        }
+
+                        openMaps();
+                    });
+
+                    element.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            openMaps();
+                        }
+                    });
+
+                    window.setTimeout(() => map.invalidateSize(), 200);
+                };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', bootOutletMap, { once: true });
+                } else {
+                    bootOutletMap();
+                }
+            })();
+        </script>
     @endif
 </div>

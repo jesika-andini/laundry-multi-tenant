@@ -204,6 +204,8 @@ class OrderTracking extends Component
             'steps' => $timeline['steps'],
             'currentStep' => $timeline['currentStep'],
             'progress' => $timeline['progress'],
+            'preProcess' => $timeline['preProcess'],
+            'waitingPayment' => $timeline['waitingPayment'],
             'estimatedReady' => $this->estimatedReady($order),
             'paymentMethod' => $payment?->payment_method ?: ($order->payment_method ?: 'Belum dipilih'),
             'paymentStatus' => $paymentStatus,
@@ -228,9 +230,7 @@ class OrderTracking extends Component
     public function statusLabel(string $status): string
     {
         return match ($status) {
-            'Pesanan Dibuat' => 'Menunggu Konfirmasi Mitra',
-            'Menunggu Pembayaran' => 'Menunggu Pembayaran',
-            'Menunggu Konfirmasi' => 'Menunggu Konfirmasi Mitra',
+            'Pesanan Dibuat', 'Menunggu Pembayaran', 'Menunggu Konfirmasi' => 'Menunggu Pembayaran',
             'Diterima', 'Dicuci', 'Dikeringkan', 'Disetrika' => 'Sedang Diproses',
             'Siap Diambil' => 'Siap Diambil di Outlet',
             'Selesai' => 'Selesai',
@@ -243,7 +243,7 @@ class OrderTracking extends Component
         return match ($status) {
             'Selesai' => 'bg-emerald-100 text-emerald-700 ring-emerald-200',
             'Dicuci', 'Dikeringkan', 'Disetrika', 'Siap Diambil' => 'bg-blue-100 text-blue-700 ring-blue-200',
-            'Diterima', 'Menunggu Konfirmasi' => 'bg-indigo-100 text-indigo-700 ring-indigo-200',
+            'Diterima' => 'bg-indigo-100 text-indigo-700 ring-indigo-200',
             default => 'bg-amber-100 text-amber-700 ring-amber-200',
         };
     }
@@ -271,8 +271,17 @@ class OrderTracking extends Component
 
     private function timeline(Order $order): array
     {
+        $status = strtolower(trim((string) $order->status));
+        $isCashOnDelivery = str_contains(strtoupper((string) $order->payment_method), 'COD');
+        $waitingPayment = $status === 'menunggu pembayaran' && ! $isCashOnDelivery;
+        $preProcess = in_array($status, ['menunggu pembayaran', 'menunggu konfirmasi'], true);
+
         $definitions = [
-            1 => ['title' => 'Sedang Diproses', 'description' => 'Cucian sedang diproses oleh mitra outlet.'],
+            1 => $waitingPayment
+                ? ['title' => 'Menunggu Pembayaran', 'description' => 'Selesaikan pembayaran untuk memulai proses cucian.']
+                : ($preProcess
+                    ? ['title' => 'Menunggu Pembayaran', 'description' => 'Pesanan menunggu konfirmasi mitra sebelum diproses.']
+                    : ['title' => 'Sedang Diproses', 'description' => 'Cucian sedang diproses oleh mitra outlet.']),
             2 => ['title' => 'Siap Diambil', 'description' => 'Cucian sudah siap. Silakan ambil langsung di outlet mitra.'],
         ];
 
@@ -294,7 +303,7 @@ class OrderTracking extends Component
         foreach ($definitions as $number => $definition) {
             $state = $finished || $number < $currentStep
                 ? 'done'
-                : ($number === $currentStep ? 'active' : 'pending');
+                : ($number === $currentStep ? ($preProcess ? 'waiting' : 'active') : 'pending');
 
             $history = collect($statusPerStep[$number])
                 ->map(fn ($status) => $historyByStatus->get($status))
@@ -314,6 +323,8 @@ class OrderTracking extends Component
                     : 'Siap diambil';
             } elseif ($state === 'active') {
                 $time = 'Sedang berjalan';
+            } elseif ($state === 'waiting') {
+                $time = 'Belum diproses';
             } else {
                 $time = 'Menunggu proses selesai';
             }
@@ -327,9 +338,9 @@ class OrderTracking extends Component
             ];
         }
 
-        $progress = $currentStep === 2 ? 100 : 50;
+        $progress = $preProcess ? 0 : ($currentStep === 2 ? 100 : 50);
 
-        return compact('steps', 'currentStep', 'progress');
+        return compact('steps', 'currentStep', 'progress', 'preProcess', 'waitingPayment');
     }
 
     private function estimatedReady(Order $order): string

@@ -45,6 +45,8 @@ class PartnerRegistrationTest extends TestCase
             $table->string('owner')->nullable();
             $table->string('email')->nullable();
             $table->text('address')->nullable();
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
             $table->string('phone')->nullable();
             $table->text('description')->nullable();
             $table->string('image_path')->nullable();
@@ -219,6 +221,57 @@ class PartnerRegistrationTest extends TestCase
             ->call('login')
             ->assertHasNoErrors()
             ->assertRedirect(route('tenant.dashboard'));
+    }
+
+    public function test_super_admin_dapat_menyimpan_koordinat_tenant(): void
+    {
+        $superAdmin = User::create([
+            'name' => 'Super Admin',
+            'email' => 'superadmin-koordinat@example.test',
+            'password' => 'password123',
+            'role' => 'super_admin',
+            'status' => 'Aktif',
+        ]);
+
+        $this->actingAs($superAdmin);
+
+        Livewire::test(TenantManager::class)
+            ->call('openCreate')
+            ->set('name', 'Laundry Koordinat')
+            ->set('address', 'Giri, Banyuwangi')
+            ->set('latitude', '-8.219227')
+            ->set('longitude', '114.369226')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $tenant = Tenant::query()->where('name', 'Laundry Koordinat')->firstOrFail();
+
+        $this->assertEqualsWithDelta(-8.219227, $tenant->latitude, 0.0000001);
+        $this->assertEqualsWithDelta(114.369226, $tenant->longitude, 0.0000001);
+    }
+
+    public function test_koordinat_tenant_harus_lengkap_dan_valid(): void
+    {
+        $superAdmin = User::create([
+            'name' => 'Super Admin',
+            'email' => 'superadmin-validasi@example.test',
+            'password' => 'password123',
+            'role' => 'super_admin',
+            'status' => 'Aktif',
+        ]);
+
+        $this->actingAs($superAdmin);
+
+        Livewire::test(TenantManager::class)
+            ->call('openCreate')
+            ->set('name', 'Laundry Validasi Koordinat')
+            ->set('address', 'Giri, Banyuwangi')
+            ->set('latitude', '91')
+            ->set('longitude', '')
+            ->call('save')
+            ->assertHasErrors(['latitude', 'longitude']);
+
+        $this->assertDatabaseMissing('tenants', ['name' => 'Laundry Validasi Koordinat']);
     }
 
     public function test_data_pendaftar_tampil_di_super_admin(): void

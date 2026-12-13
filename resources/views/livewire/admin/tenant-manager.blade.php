@@ -183,6 +183,20 @@
                         @error('address') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Latitude</label>
+                            <input type="text" inputmode="decimal" wire:model="latitude" placeholder="-8.219227" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-teal-400 focus:ring-2 focus:ring-teal-100">
+                            @error('latitude') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Longitude</label>
+                            <input type="text" inputmode="decimal" wire:model="longitude" placeholder="114.369226" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-teal-400 focus:ring-2 focus:ring-teal-100">
+                            @error('longitude') <p class="mt-1 text-[9px] font-semibold text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                        <p class="text-[9px] leading-4 text-slate-400 sm:col-span-2">Opsional. Isi kedua koordinat agar peta outlet tampil tepat. Ambil dari Google Maps dengan klik kanan titik outlet. Jika kosong, pelanggan diarahkan lewat alamat outlet.</p>
+                    </div>
+
                     <div>
                         <label class="mb-1 block text-[9px] font-extrabold uppercase tracking-wide text-slate-500">Deskripsi</label>
                         <textarea wire:model="description" rows="2" maxlength="2000" placeholder="Jenis layanan atau deskripsi singkat" class="w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 focus:border-teal-400 focus:ring-2 focus:ring-teal-100"></textarea>

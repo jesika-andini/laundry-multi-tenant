@@ -51,6 +51,8 @@ class MidtransPaymentTest extends TestCase
             $table->string('owner')->nullable();
             $table->string('email')->nullable();
             $table->text('address')->nullable();
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
             $table->string('phone')->nullable();
             $table->text('description')->nullable();
             $table->string('status')->default('Aktif');
@@ -320,15 +322,145 @@ class MidtransPaymentTest extends TestCase
         Livewire::test(OrderTracking::class, ['order' => $order->id])
             ->assertSee('Tampilkan QRIS')
             ->assertDontSee('data-midtrans-pay')
+            ->assertSee('Belum dibayar')
+            ->assertDontSee('Mitra sedang memproses cucianmu')
+            ->assertDontSee('Sedang berjalan')
             ->call('openQrisModal')
             ->assertSet('showQrisModal', true)
             ->assertSee('Pembayaran QRIS')
             ->assertSee('Scan QRIS untuk membayar')
             ->call('refreshPaymentStatus')
-            ->assertSee('Pembayaran Berhasil');
+            ->assertSee('Pembayaran Berhasil')
+            ->assertSee('Menunggu Pembayaran')
+            ->assertDontSee('Menunggu Konfirmasi Mitra')
+            ->assertDontSee('Mitra sedang memproses cucianmu');
 
         $this->assertSame('Berhasil', $payment->fresh()->status);
         $this->assertSame('Lunas', $order->fresh()->payment_status);
+    }
+
+    public function test_detail_pesanan_menampilkan_peta_dan_rute_sesuai_tenant_pesanan(): void
+    {
+        [$tenantA, $customer] = $this->makeTenantAndCustomer();
+        $tenantA->update([
+            'latitude' => -8.219227,
+            'longitude' => 114.369226,
+        ]);
+
+        $tenantB = Tenant::create([
+            'name' => 'Laundry Tenant B',
+            'address' => 'Jl. Tenant B No. 2',
+            'phone' => '081200000002',
+            'latitude' => -8.250000,
+            'longitude' => 114.390000,
+            'status' => 'Aktif',
+        ]);
+
+        DB::table('services')->insert([
+            'tenant_id' => $tenantB->id,
+            'name' => 'Cuci Satuan',
+            'price' => 8000,
+            'unit' => 'pcs',
+            'estimated_duration' => 1,
+            'status' => 'Aktif',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $orderA = Order::create([
+            'tenant_id' => $tenantA->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->where('tenant_id', $tenantA->id)->value('id'),
+            'order_code' => 'TRX-261213-MAPA',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+        ]);
+
+        $orderB = Order::create([
+            'tenant_id' => $tenantB->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->where('tenant_id', $tenantB->id)->value('id'),
+            'order_code' => 'TRX-261213-MAPB',
+            'weight' => 1,
+            'total_price' => 8000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(OrderTracking::class, ['order' => $orderA->id])
+            ->assertSee('tenant-outlet-map')
+            ->assertSee('Lihat Rute ke Outlet')
+            ->assertSeeHtml('data-latitude="-8.219227"')
+            ->assertSeeHtml('data-longitude="114.369226"')
+            ->assertSeeHtml('data-maps-url="'.e($tenantA->mapsDirectionsUrl()).'"')
+            ->assertSee($tenantA->name)
+            ->assertDontSee($tenantB->name);
+
+        Livewire::test(OrderTracking::class, ['order' => $orderB->id])
+            ->assertSee('tenant-outlet-map')
+            ->assertSee('Lihat Rute ke Outlet')
+            ->assertSeeHtml('data-latitude="-8.25"')
+            ->assertSeeHtml('data-longitude="114.39"')
+            ->assertSeeHtml('data-maps-url="'.e($tenantB->mapsDirectionsUrl()).'"')
+            ->assertSee($tenantB->name)
+            ->assertDontSee($tenantA->name);
+    }
+
+    public function test_detail_pesanan_memakai_alamat_jika_koordinat_tenant_belum_tersedia(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261213-ALAMAT',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(OrderTracking::class, ['order' => $order->id])
+            ->assertDontSee('tenant-outlet-map')
+            ->assertSee('Lokasi berdasarkan alamat outlet')
+            ->assertSee('Buka di Google Maps')
+            ->assertSeeHtml('href="'.e($tenant->mapsSearchUrl()).'"');
+    }
+
+    public function test_detail_pesanan_tetap_normal_jika_lokasi_tenant_tidak_lengkap(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+        $tenant->update(['address' => null]);
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-261213-NOLOKASI',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(OrderTracking::class, ['order' => $order->id])
+            ->assertDontSee('tenant-outlet-map')
+            ->assertDontSee('Buka di Google Maps')
+            ->assertSee('Alamat outlet akan dikonfirmasi oleh mitra.')
+            ->assertSee('Lokasi outlet belum tersedia.');
     }
 
     public function test_kode_qris_kedaluwarsa_bisa_dibuat_ulang_dari_halaman_pesanan(): void
@@ -640,6 +772,11 @@ class MidtransPaymentTest extends TestCase
         $this->actingAs($customer);
 
         Livewire::test(CustomerOrders::class)
+            ->assertSee('Menunggu Pembayaran')
+            ->assertDontSee('Menunggu Konfirmasi Mitra')
+            ->assertSee('0%')
+            ->assertDontSee('50%')
+            ->assertDontSee('Sedang Diproses')
             ->assertDontSee('Hapus')
             ->call('deleteOrder', $order->id)
             ->assertSet('orderActionType', 'error')

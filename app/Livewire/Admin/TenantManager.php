@@ -38,6 +38,10 @@ class TenantManager extends Component
 
     public string $address = '';
 
+    public string $latitude = '';
+
+    public string $longitude = '';
+
     public string $description = '';
 
     public string $status = 'Pending';
@@ -71,6 +75,8 @@ class TenantManager extends Component
         $this->email = '';
         $this->phone = '';
         $this->address = '';
+        $this->latitude = '';
+        $this->longitude = '';
         $this->description = '';
         $this->status = 'Pending';
         $this->feedback = '';
@@ -91,6 +97,8 @@ class TenantManager extends Component
         $this->email = (string) ($tenant->email ?? '');
         $this->phone = (string) ($tenant->phone ?? '');
         $this->address = (string) ($tenant->address ?? '');
+        $this->latitude = $tenant->latitude !== null ? (string) $tenant->latitude : '';
+        $this->longitude = $tenant->longitude !== null ? (string) $tenant->longitude : '';
         $this->description = (string) ($tenant->description ?? '');
         $this->status = (string) ($tenant->status ?: 'Pending');
         $this->feedback = '';
@@ -119,13 +127,24 @@ class TenantManager extends Component
             'email' => ['nullable', 'email', 'max:100', $emailRule],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['required', 'string', 'max:1000'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'description' => ['nullable', 'string', 'max:2000'],
             'status' => ['required', Rule::in(['Aktif', 'Pending', 'Nonaktif'])],
+        ], [
+            'latitude.numeric' => 'Latitude harus berupa angka.',
+            'latitude.between' => 'Latitude harus berada di antara -90 dan 90.',
+            'latitude.required_with' => 'Isi latitude jika longitude sudah diisi.',
+            'longitude.numeric' => 'Longitude harus berupa angka.',
+            'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
+            'longitude.required_with' => 'Isi longitude jika latitude sudah diisi.',
         ]);
 
         $data['email'] = $data['email'] ?: null;
         $data['phone'] = $data['phone'] ?: null;
         $data['owner'] = $data['owner'] ?: null;
+        $data['latitude'] = $data['latitude'] !== '' ? $data['latitude'] : null;
+        $data['longitude'] = $data['longitude'] !== '' ? $data['longitude'] : null;
         $data['description'] = $data['description'] ?: null;
 
         if ($this->editingTenantId !== null) {

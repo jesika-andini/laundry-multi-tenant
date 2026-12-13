@@ -24,6 +24,8 @@ class Tenant extends Model
         'email',
         'phone',
         'address',
+        'latitude',
+        'longitude',
         'description',
         'image_path',
         'status',
@@ -34,6 +36,14 @@ class Tenant extends Model
         'no_telepon',
         'jenis_laundry',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'float',
+            'longitude' => 'float',
+        ];
+    }
 
     protected static function booted(): void
     {
@@ -153,9 +163,46 @@ class Tenant extends Model
             : null;
     }
 
+    public function hasCoordinates(): bool
+    {
+        if (! is_numeric($this->latitude) || ! is_numeric($this->longitude)) {
+            return false;
+        }
+
+        $latitude = (float) $this->latitude;
+        $longitude = (float) $this->longitude;
+
+        return $latitude >= -90
+            && $latitude <= 90
+            && $longitude >= -180
+            && $longitude <= 180;
+    }
+
+    public function coordinatesQuery(): ?string
+    {
+        if (! $this->hasCoordinates()) {
+            return null;
+        }
+
+        return number_format((float) $this->latitude, 7, '.', '')
+            .','.number_format((float) $this->longitude, 7, '.', '');
+    }
+
     public function mapsQuery(): string
     {
-        return trim((string) ($this->address ?: $this->name));
+        return $this->coordinatesQuery()
+            ?? trim((string) ($this->address ?: $this->name));
+    }
+
+    public function mapsDirectionsUrl(): string
+    {
+        $coordinates = $this->coordinatesQuery();
+
+        if ($coordinates !== null) {
+            return 'https://www.google.com/maps/dir/?api=1&destination='.$coordinates;
+        }
+
+        return $this->mapsSearchUrl();
     }
 
     public function mapsSearchUrl(): string
@@ -165,7 +212,7 @@ class Tenant extends Model
 
     public function mapsEmbedUrl(): string
     {
-        return 'https://www.google.com/maps?q='.rawurlencode($this->mapsQuery()).'&z=15&output=embed';
+        return 'https://www.google.com/maps?q='.rawurlencode($this->mapsQuery()).'&z=16&output=embed';
     }
 
     public function users(): HasMany

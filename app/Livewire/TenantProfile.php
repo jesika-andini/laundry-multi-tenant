@@ -28,6 +28,10 @@ class TenantProfile extends Component
 
     public string $address = '';
 
+    public string $latitude = '';
+
+    public string $longitude = '';
+
     public string $description = '';
 
     public $image = null;
@@ -53,6 +57,8 @@ class TenantProfile extends Component
         $this->email = (string) ($tenant->email ?? '');
         $this->phone = (string) ($tenant->phone ?? '');
         $this->address = (string) ($tenant->address ?? '');
+        $this->latitude = $tenant->latitude !== null ? (string) $tenant->latitude : '';
+        $this->longitude = $tenant->longitude !== null ? (string) $tenant->longitude : '';
         $this->description = (string) ($tenant->description ?? '');
         $this->existingImagePath = $tenant->image_path;
         $this->existingProfilePhotoPath = $this->user()->profile_photo_path;
@@ -124,11 +130,19 @@ class TenantProfile extends Component
             ],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['required', 'string', 'max:1000'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ], [
             'name.required' => 'Nama outlet wajib diisi.',
             'address.required' => 'Lokasi atau alamat outlet wajib diisi.',
+            'latitude.numeric' => 'Latitude harus berupa angka.',
+            'latitude.between' => 'Latitude harus berada di antara -90 dan 90.',
+            'latitude.required_with' => 'Isi latitude jika longitude sudah diisi.',
+            'longitude.numeric' => 'Longitude harus berupa angka.',
+            'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
+            'longitude.required_with' => 'Isi longitude jika latitude sudah diisi.',
             'email.unique' => 'Email ini sudah digunakan outlet lain.',
             'image.image' => 'File harus berupa gambar.',
             'image.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
@@ -138,6 +152,8 @@ class TenantProfile extends Component
         $data['email'] = $data['email'] ?: null;
         $data['phone'] = $data['phone'] ?: null;
         $data['owner'] = $data['owner'] ?: null;
+        $data['latitude'] = $data['latitude'] !== '' ? $data['latitude'] : null;
+        $data['longitude'] = $data['longitude'] !== '' ? $data['longitude'] : null;
         $data['description'] = $data['description'] ?: null;
 
         $oldImagePath = $tenant->image_path;
