@@ -206,6 +206,7 @@ class OrderTracking extends Component
             'progress' => $timeline['progress'],
             'preProcess' => $timeline['preProcess'],
             'waitingPayment' => $timeline['waitingPayment'],
+            'waitingConfirmation' => $timeline['waitingConfirmation'],
             'estimatedReady' => $this->estimatedReady($order),
             'paymentMethod' => $payment?->payment_method ?: ($order->payment_method ?: 'Belum dipilih'),
             'paymentStatus' => $paymentStatus,
@@ -227,8 +228,12 @@ class OrderTracking extends Component
         ]);
     }
 
-    public function statusLabel(string $status): string
+    public function statusLabel(string $status, ?string $paymentMethod = null): string
     {
+        if ($this->isCashOnDelivery($paymentMethod) && in_array($status, ['Pesanan Dibuat', 'Menunggu Pembayaran', 'Menunggu Konfirmasi'], true)) {
+            return 'Menunggu Konfirmasi';
+        }
+
         return match ($status) {
             'Pesanan Dibuat', 'Menunggu Pembayaran', 'Menunggu Konfirmasi' => 'Menunggu Pembayaran',
             'Diterima', 'Dicuci', 'Dikeringkan', 'Disetrika' => 'Sedang Diproses',
@@ -272,16 +277,19 @@ class OrderTracking extends Component
     private function timeline(Order $order): array
     {
         $status = strtolower(trim((string) $order->status));
-        $isCashOnDelivery = str_contains(strtoupper((string) $order->payment_method), 'COD');
+        $isCashOnDelivery = $this->isCashOnDelivery($order->payment_method);
         $waitingPayment = $status === 'menunggu pembayaran' && ! $isCashOnDelivery;
         $preProcess = in_array($status, ['menunggu pembayaran', 'menunggu konfirmasi'], true);
+        $waitingConfirmation = $isCashOnDelivery && $preProcess;
 
         $definitions = [
-            1 => $waitingPayment
-                ? ['title' => 'Menunggu Pembayaran', 'description' => 'Selesaikan pembayaran untuk memulai proses cucian.']
-                : ($preProcess
-                    ? ['title' => 'Menunggu Pembayaran', 'description' => 'Pesanan menunggu konfirmasi mitra sebelum diproses.']
-                    : ['title' => 'Sedang Diproses', 'description' => 'Cucian sedang diproses oleh mitra outlet.']),
+            1 => $waitingConfirmation
+                ? ['title' => 'Menunggu Konfirmasi', 'description' => 'Pesanan COD menunggu konfirmasi mitra sebelum diproses.']
+                : ($waitingPayment
+                    ? ['title' => 'Menunggu Pembayaran', 'description' => 'Selesaikan pembayaran untuk memulai proses cucian.']
+                    : ($preProcess
+                        ? ['title' => 'Menunggu Pembayaran', 'description' => 'Pesanan menunggu konfirmasi mitra sebelum diproses.']
+                        : ['title' => 'Sedang Diproses', 'description' => 'Cucian sedang diproses oleh mitra outlet.'])),
             2 => ['title' => 'Siap Diambil', 'description' => 'Cucian sudah siap. Silakan ambil langsung di outlet mitra.'],
         ];
 
@@ -324,7 +332,7 @@ class OrderTracking extends Component
             } elseif ($state === 'active') {
                 $time = 'Sedang berjalan';
             } elseif ($state === 'waiting') {
-                $time = 'Belum diproses';
+                $time = $waitingConfirmation ? 'Menunggu konfirmasi mitra' : 'Belum diproses';
             } else {
                 $time = 'Menunggu proses selesai';
             }
@@ -340,7 +348,12 @@ class OrderTracking extends Component
 
         $progress = $preProcess ? 0 : ($currentStep === 2 ? 100 : 50);
 
-        return compact('steps', 'currentStep', 'progress', 'preProcess', 'waitingPayment');
+        return compact('steps', 'currentStep', 'progress', 'preProcess', 'waitingPayment', 'waitingConfirmation');
+    }
+
+    private function isCashOnDelivery(?string $paymentMethod): bool
+    {
+        return str_contains(strtoupper((string) $paymentMethod), 'COD');
     }
 
     private function estimatedReady(Order $order): string

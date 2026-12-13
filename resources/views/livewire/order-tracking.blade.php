@@ -20,7 +20,7 @@
                         </p>
                         <h1 class="mt-2 break-words text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Detail Pesanan <span class="text-blue-700">#{{ $order->order_code }}</span></h1>
                         <div class="mt-3 flex flex-wrap items-center gap-2">
-                            <span class="rounded-full px-3 py-1 text-[10px] font-extrabold ring-1 {{ $this->statusClasses($order->status) }}">{{ $this->statusLabel($order->status) }}</span>
+                            <span class="rounded-full px-3 py-1 text-[10px] font-extrabold ring-1 {{ $this->statusClasses($order->status) }}">{{ $this->statusLabel($order->status, $paymentMethod) }}</span>
                             <span class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-600">Estimasi selesai: {{ $estimatedReady }}</span>
                         </div>
                         <p class="mt-2 text-[11px] text-slate-500">Status diperbarui oleh mitra outlet. Terakhir diperbarui {{ $order->updated_at?->locale('id')->diffForHumans() ?? 'baru saja' }}.</p>
@@ -53,7 +53,7 @@
                         <div class="rounded-xl bg-blue-50 px-3.5 py-2 text-right">
                             @if ($preProcess)
                                 <p class="text-[9px] font-extrabold uppercase tracking-[0.12em] text-amber-500">Status</p>
-                                <p class="text-[11px] font-extrabold leading-5 text-amber-700">{{ $waitingPayment ? 'Belum dibayar' : 'Belum diproses' }}</p>
+                                <p class="text-[11px] font-extrabold leading-5 text-amber-700">{{ $waitingConfirmation ? 'Menunggu konfirmasi' : ($waitingPayment ? 'Belum dibayar' : 'Belum diproses') }}</p>
                             @else
                                 <p class="text-[9px] font-extrabold uppercase tracking-[0.12em] text-blue-500">Tahap {{ $currentStep }} dari 2</p>
                                 <p class="text-lg font-extrabold leading-none text-blue-700">{{ $progress }}%</p>
@@ -99,7 +99,7 @@
                                         @if ($step['state'] === 'active')
                                             <span class="rounded-full px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide {{ $currentStep === 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700' }}">{{ $currentStep === 2 ? 'Siap diambil' : 'Sedang berjalan' }}</span>
                                         @elseif ($step['state'] === 'waiting')
-                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-amber-700">{{ $waitingPayment ? 'Belum dibayar' : 'Belum diproses' }}</span>
+                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-amber-700">{{ $waitingConfirmation ? 'Menunggu konfirmasi' : ($waitingPayment ? 'Belum dibayar' : 'Belum diproses') }}</span>
                                         @elseif ($step['state'] === 'pending')
                                             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-slate-400">Menunggu</span>
                                         @endif
@@ -113,7 +113,7 @@
                                         </div>
                                     @elseif ($step['state'] === 'waiting')
                                         <div class="mt-3 rounded-xl border border-amber-100 bg-amber-50/70 px-3.5 py-3">
-                                            <p class="text-[10px] leading-4 text-amber-700">{{ $waitingPayment ? 'Pembayaran belum diterima. Selesaikan QRIS untuk memulai proses.' : 'Pesanan sudah dibayar dan menunggu konfirmasi mitra.' }}</p>
+                                            <p class="text-[10px] leading-4 text-amber-700">{{ $waitingConfirmation ? 'Pesanan COD menunggu konfirmasi mitra sebelum diproses.' : ($waitingPayment ? 'Pembayaran belum diterima. Selesaikan QRIS untuk memulai proses.' : 'Pesanan sudah dibayar dan menunggu konfirmasi mitra.') }}</p>
                                         </div>
                                     @endif
                                 </div>

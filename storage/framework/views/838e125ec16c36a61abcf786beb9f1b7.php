@@ -73,7 +73,7 @@
                                 <p class="mt-0.5 text-[10px] font-medium text-slate-500">#<?php echo e($order->order_code); ?> <span class="mx-1 text-slate-300">•</span> <?php echo e($order->created_at?->locale('id')->translatedFormat('d M Y, H:i')); ?> WIB</p>
                             </div>
                         </div>
-                        <span class="rounded-full px-3 py-1 text-[10px] font-extrabold <?php echo e($this->statusClasses($order->status)); ?>"><?php echo e($this->statusLabel($order->status)); ?></span>
+                        <span class="rounded-full px-3 py-1 text-[10px] font-extrabold <?php echo e($this->statusClasses($order->status)); ?>"><?php echo e($this->statusLabel($order->status, $order->payment_method)); ?></span>
                     </div>
 
                     <div class="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -87,7 +87,7 @@
 
                             <div class="mt-4">
                                 <div class="flex items-center justify-between gap-2 text-[10px] font-semibold text-slate-500">
-                                    <span><?php echo e($this->progressLabelForStatus($order->status)); ?></span>
+                                    <span><?php echo e($this->progressLabelForStatus($order->status, $order->payment_method)); ?></span>
                                     <span class="font-extrabold text-blue-700"><?php echo e($progress); ?>%</span>
                                 </div>
                                 <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">

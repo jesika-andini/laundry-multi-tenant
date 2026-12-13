@@ -99,8 +99,12 @@ class CustomerOrders extends Component
         ]);
     }
 
-    public function statusLabel(string $status): string
+    public function statusLabel(string $status, ?string $paymentMethod = null): string
     {
+        if ($this->isCashOnDelivery($paymentMethod) && $this->isPreProcessStatus($status)) {
+            return 'Menunggu Konfirmasi';
+        }
+
         return match ($status) {
             'Pesanan Dibuat', 'Menunggu Pembayaran', 'Menunggu Konfirmasi' => 'Menunggu Pembayaran',
             'Diterima', 'Dicuci', 'Dikeringkan', 'Disetrika' => 'Sedang Diproses',
@@ -134,10 +138,12 @@ class CustomerOrders extends Component
         return $this->stepForStatus($status) === 2 ? 100 : 50;
     }
 
-    public function progressLabelForStatus(string $status): string
+    public function progressLabelForStatus(string $status, ?string $paymentMethod = null): string
     {
         if ($this->isPreProcessStatus($status)) {
-            return 'Menunggu Pembayaran';
+            return $this->isCashOnDelivery($paymentMethod)
+                ? 'Menunggu Konfirmasi'
+                : 'Menunggu Pembayaran';
         }
 
         if ($status === 'Selesai') {
@@ -150,5 +156,10 @@ class CustomerOrders extends Component
     private function isPreProcessStatus(string $status): bool
     {
         return in_array($status, ['Pesanan Dibuat', 'Menunggu Pembayaran', 'Menunggu Konfirmasi'], true);
+    }
+
+    private function isCashOnDelivery(?string $paymentMethod): bool
+    {
+        return str_contains(strtoupper((string) $paymentMethod), 'COD');
     }
 }

@@ -127,9 +127,14 @@ class Checkout extends Component
         $total = max(0, $subtotal);
 
         $orderCode = $this->generateOrderCode();
+        $isCod = $this->paymentMethod === 'cod';
+        $initialStatus = $isCod ? 'Menunggu Konfirmasi' : 'Menunggu Pembayaran';
+        $initialNote = $isCod
+            ? 'Pesanan COD dibuat dan menunggu konfirmasi mitra.'
+            : 'Pesanan dibuat melalui checkout pelanggan.';
 
         try {
-            DB::transaction(function () use ($service, $total, $platformFee, $orderCode): void {
+            DB::transaction(function () use ($service, $total, $platformFee, $orderCode, $initialStatus, $initialNote): void {
                 $order = Order::create([
                     'tenant_id' => $this->tenantId,
                     'customer_id' => Auth::id(),
@@ -137,7 +142,7 @@ class Checkout extends Component
                     'order_code' => $orderCode,
                     'weight' => $this->weight,
                     'total_price' => $total,
-                    'status' => 'Menunggu Pembayaran',
+                    'status' => $initialStatus,
                     'customer_note' => $this->notes !== '' ? $this->notes : null,
                     'payment_method' => $this->paymentLabel($this->paymentMethod),
                     'payment_status' => 'Menunggu Pembayaran',
@@ -164,8 +169,8 @@ class Checkout extends Component
 
                 OrderStatusHistory::create([
                     'order_id' => $order->id,
-                    'status' => 'Menunggu Pembayaran',
-                    'note' => 'Pesanan dibuat melalui checkout pelanggan.',
+                    'status' => $initialStatus,
+                    'note' => $initialNote,
                     'changed_by' => Auth::id(),
                 ]);
             });
@@ -184,7 +189,7 @@ class Checkout extends Component
         if ($this->paymentMethod === 'qris') {
             $this->prepareQrisPayment();
         } else {
-            $this->paymentNotice = 'Pesanan COD berhasil dibuat. Silakan bayar tunai saat drop off di outlet.';
+            $this->paymentNotice = 'Pesanan COD berhasil dibuat. Menunggu konfirmasi mitra, lalu bayar tunai saat drop off di outlet.';
         }
 
         $this->dispatch('order-placed', code: $orderCode);

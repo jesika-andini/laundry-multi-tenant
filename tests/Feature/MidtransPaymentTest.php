@@ -271,9 +271,47 @@ class MidtransPaymentTest extends TestCase
             ->assertSet('showQrisModal', false);
 
         $payment = Payment::query()->withoutGlobalScope('tenant')->firstOrFail();
+        $order = Order::query()->withoutGlobalScope('tenant')->firstOrFail();
 
         $this->assertSame('COD', $payment->payment_method);
+        $this->assertSame('Menunggu Pembayaran', $payment->status);
+        $this->assertSame('Menunggu Konfirmasi', $order->status);
+        $this->assertSame('Menunggu Pembayaran', $order->payment_status);
+        $this->assertDatabaseHas('order_status_histories', [
+            'order_id' => $order->id,
+            'status' => 'Menunggu Konfirmasi',
+            'note' => 'Pesanan COD dibuat dan menunggu konfirmasi mitra.',
+        ]);
         Http::assertNothingSent();
+    }
+
+    public function test_pesanan_cod_menunggu_konfirmasi_di_halaman_pelanggan(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-COD-KONFIRMASI',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Menunggu Konfirmasi',
+            'payment_method' => 'COD',
+            'payment_status' => 'Menunggu Pembayaran',
+        ]);
+
+        $this->actingAs($customer);
+
+        Livewire::test(CustomerOrders::class)
+            ->assertSee('TRX-COD-KONFIRMASI')
+            ->assertSee('Menunggu Konfirmasi')
+            ->assertDontSee('Menunggu Pembayaran');
+
+        Livewire::test(OrderTracking::class, ['order' => $order->id])
+            ->assertSee('Menunggu Konfirmasi')
+            ->assertSee('Pesanan COD menunggu konfirmasi mitra sebelum diproses.')
+            ->assertDontSee('Selesaikan pembayaran untuk memulai proses cucian.');
     }
 
     public function test_halaman_pesanan_menampilkan_modal_qris_custom_dan_memperbarui_status(): void
@@ -646,14 +684,14 @@ class MidtransPaymentTest extends TestCase
             'payment_status' => 'Lunas',
         ]);
 
-        Order::create([
+        $cod = Order::create([
             'tenant_id' => $tenant->id,
             'customer_id' => $customer->id,
             'service_id' => $serviceId,
             'order_code' => 'TRX-COD',
             'weight' => 2,
             'total_price' => 24000,
-            'status' => 'Menunggu Pembayaran',
+            'status' => 'Menunggu Konfirmasi',
             'payment_method' => 'COD',
             'payment_status' => 'Menunggu Pembayaran',
         ]);
@@ -664,9 +702,12 @@ class MidtransPaymentTest extends TestCase
             ->assertSee('TRX-PAID')
             ->assertSee('TRX-COD')
             ->assertDontSee('TRX-UNPAID')
+            ->call('acceptOrder', $cod->id)
+            ->assertSet('feedback', 'Status pesanan berhasil diperbarui menjadi Diterima.')
             ->call('acceptOrder', $unpaid->id)
             ->assertSet('feedback', 'Pesanan belum dibayar. Tunggu pelanggan menyelesaikan pembayaran sebelum diproses.');
 
+        $this->assertSame('Diterima', $cod->fresh()->status);
         $this->assertSame('Menunggu Pembayaran', $unpaid->fresh()->status);
 
         Livewire::test(TenantDashboard::class)
