@@ -49,16 +49,6 @@
                     <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-[2.6rem]">Cari Laundry Terdekat &amp; Terbaik</h1>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
-                        Daftar
-                    </span>
-                    <a href="#peta-sekitar" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 shadow-sm transition hover:border-blue-200 hover:text-blue-600">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
-                        Peta Interaktif
-                    </a>
-                </div>
             </div>
 
             <form action="{{ route('customer.services') }}" method="GET" class="mt-6 rounded-2xl border border-white bg-white p-2.5 shadow-xl shadow-blue-950/5">
