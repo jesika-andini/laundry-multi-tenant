@@ -11,7 +11,37 @@
     $reviewsFor = fn ($tenant) => number_format(310 + (($tenant->id * 97) % 1200), 0, ',', '.');
     $distanceFor = fn ($tenant) => number_format(0.8 + (($tenant->id * 7) % 42) / 10, 1, ',', '');
     $badgeFor = fn ($tenant) => collect(['Terverifikasi', 'Layanan Kilat', 'Spesialis Sepatu', 'Premium Laundry', '24 Jam Non-Stop'])->get($tenant->id % 5);
-    $openLabelFor = fn ($tenant) => $tenant->id % 4 === 0 ? 'Buka 24 Jam' : 'Buka 08.00 - 21.00';
+    $isOpenFor = function ($tenant): bool {
+        if ($tenant->id % 5 === 0) {
+            return false;
+        }
+
+        if ($tenant->id % 4 === 0) {
+            return true;
+        }
+
+        $hour = (int) now()->format('G');
+
+        return $hour >= 8 && $hour < 21;
+    };
+    $openLabelFor = function ($tenant) use ($isOpenFor): string {
+        if (! $isOpenFor($tenant)) {
+            return 'Tutup';
+        }
+
+        return $tenant->id % 4 === 0 ? 'Buka 24 Jam' : 'Buka 08.00 - 21.00';
+    };
+    $mapPoints = $mapTenants->map(fn ($tenant): array => [
+        'id' => $tenant->id,
+        'name' => $tenant->name,
+        'address' => $tenant->address,
+        'url' => route('customer.tenant.show', $tenant),
+        'lat' => (float) $tenant->latitude,
+        'lng' => (float) $tenant->longitude,
+        'is_open' => $isOpenFor($tenant),
+        'open_label' => $openLabelFor($tenant),
+        'min_price' => $tenant->min_price !== null ? (float) $tenant->min_price : null,
+    ])->values();
     $hasFilters = $location !== '' || $selectedServices !== [] || $maxPrice < $maxPriceOption || $status !== '';
 ?>
 
@@ -161,25 +191,486 @@
                             Peta Sekitar <?php echo e(filled($location) ? $location : 'Banyuwangi'); ?>
 
                         </h2>
-                        <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500"><?php echo e($tenants->total()); ?> Titik</span>
+                        <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500"><?php echo e($mapPoints->count()); ?> Titik</span>
                     </div>
-                    <div class="relative mt-3 h-44 overflow-hidden bg-[#dfe9f3]">
-                        <div class="absolute inset-0 opacity-70" style="background-image: linear-gradient(rgba(148,163,184,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.35) 1px, transparent 1px); background-size: 28px 28px;"></div>
-                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_40%,rgba(59,130,246,.22),transparent_45%),radial-gradient(circle_at_75%_65%,rgba(14,165,233,.18),transparent_40%)]"></div>
-                        <div class="absolute left-8 top-8 h-24 w-24 rounded-full border-2 border-dashed border-blue-400/50"></div>
-                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-lg">Laundry terdekat</div>
-                        <span class="absolute left-10 top-10 grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-emerald-500 text-white shadow"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1L12 3Z"/></svg></span>
-                        <span class="absolute right-12 top-16 grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-rose-500 text-white shadow"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
-                        <span class="absolute bottom-10 left-16 grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-blue-600 text-white shadow"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-                        <a href="#" class="absolute bottom-3 right-3 grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:text-blue-600" title="Perbesar peta">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-                        </a>
+                    <div id="laundry-map-shell" class="relative mt-3 h-64 overflow-hidden bg-[#dfe9f3]">
+                        <div
+                            id="laundry-map"
+                            <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'laundry-map-'.e(md5($mapPoints->toJson())).''; ?>wire:key="laundry-map-<?php echo e(md5($mapPoints->toJson())); ?>"
+                            data-tenants="<?php echo e($mapPoints->toJson(JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG)); ?>"
+                            class="absolute inset-0 z-0"
+                        ></div>
+                        <div id="laundry-nearest-label" class="pointer-events-none absolute left-3 top-3 z-[500] max-w-[calc(100%-4rem)] truncate rounded-full bg-slate-950/80 px-3 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur">Mencari outlet terdekat...</div>
+                        <button id="laundry-use-location" type="button" class="absolute bottom-3 left-3 z-[500] inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 text-[9px] font-extrabold text-blue-700 shadow-sm transition hover:bg-white" title="Gunakan lokasi perangkat">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+                            Lokasi Saya
+                        </button>
+                        <button id="laundry-show-all-outlets" type="button" class="absolute right-3 top-3 z-[500] rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 text-[9px] font-extrabold text-slate-700 shadow-sm transition hover:bg-white hover:text-blue-700" title="Tampilkan semua outlet pada peta">
+                            Tampilkan Semua Outlet
+                        </button>
+                        <button id="laundry-fullscreen-map" type="button" class="absolute bottom-3 right-3 z-[500] grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white/95 text-slate-500 shadow-sm transition hover:text-blue-600" title="Buka peta layar penuh" aria-label="Buka peta layar penuh">
+                            <svg data-fullscreen-icon="expand" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                            <svg data-fullscreen-icon="collapse" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+                        </button>
                     </div>
                     <div class="flex flex-wrap gap-3 px-4 py-3 text-[10px] font-semibold text-slate-500">
                         <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Buka Sekarang</span>
                         <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Tutup</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-blue-600"></span>Lokasi Anda</span>
                     </div>
+                    <p class="-mt-1 px-4 pb-3 text-[8px] leading-4 text-slate-400">Klik peta atau geser titik biru untuk menyesuaikan lokasi Anda. Peta dapat digeser dan diperbesar seperti maps.</p>
                 </div>
+
+                <style>
+                    #laundry-map { background: #dfe9f3; }
+                    #laundry-map.leaflet-container { font-family: inherit; }
+                    #laundry-map-shell:fullscreen { height: 100dvh !important; width: 100vw !important; border-radius: 0; }
+                    #laundry-map-shell.is-map-fullscreen { position: fixed; inset: 0; z-index: 9999; height: 100dvh; width: 100vw; border-radius: 0; }
+                    body.laundry-map-fullscreen-active { overflow: hidden; }
+                    .lm-map-marker { display: flex; height: 28px; width: 28px; align-items: center; justify-content: center; border: 3px solid #fff; border-radius: 9999px; color: #fff; box-shadow: 0 8px 18px rgba(15, 23, 42, .24); }
+                    .lm-map-marker.is-open { background: #10b981; }
+                    .lm-map-marker.is-closed { background: #f43f5e; }
+                    .lm-map-marker svg { height: 13px; width: 13px; }
+                    .lm-customer-marker { position: relative; height: 30px; width: 30px; border: 3px solid #fff; border-radius: 9999px; background: #2563eb; box-shadow: 0 0 0 7px rgba(37, 99, 235, .22), 0 8px 18px rgba(15, 23, 42, .24); }
+                    .lm-customer-marker::after { position: absolute; inset: 7px; border-radius: 9999px; background: #fff; content: ''; }
+                    .leaflet-popup-content { margin: 10px 12px; }
+                    .lm-popup-title { color: #0f172a; font-size: 12px; font-weight: 800; }
+                    .lm-popup-meta { margin-top: 4px; color: #64748b; font-size: 10px; line-height: 1.5; }
+                    .lm-popup-link { display: inline-block; margin-top: 8px; color: #2563eb; font-size: 10px; font-weight: 800; text-decoration: none; }
+                </style>
+                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                <script>
+                    (() => {
+                        const BANYUWANGI_CENTER = [-8.219227, 114.369226];
+                        let mapInstance = null;
+                        let customerMarker = null;
+                        let outletMarkers = [];
+                        let outletData = [];
+                        let scheduled = false;
+                        let livewireHooksReady = false;
+
+                        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+                            '&': '&amp;',
+                            '<': '&lt;',
+                            '>': '&gt;',
+                            '"': '&quot;',
+                            "'": '&#039;',
+                        }[character]));
+
+                        const formatDistance = (distance) => {
+                            if (!Number.isFinite(distance)) {
+                                return '-';
+                            }
+
+                            return distance < 1
+                                ? `${Math.round(distance * 1000)} m`
+                                : `${distance.toFixed(1).replace('.', ',')} km`;
+                        };
+
+                        const formatRupiah = (value) => {
+                            const number = Number(value);
+
+                            return Number.isFinite(number) && number > 0
+                                ? `Rp${new Intl.NumberFormat('id-ID').format(number)}`
+                                : null;
+                        };
+
+                        const haversine = (lat1, lng1, lat2, lng2) => {
+                            const toRadians = (degrees) => degrees * Math.PI / 180;
+                            const deltaLatitude = toRadians(lat2 - lat1);
+                            const deltaLongitude = toRadians(lng2 - lng1);
+                            const a = Math.sin(deltaLatitude / 2) ** 2
+                                + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(deltaLongitude / 2) ** 2;
+
+                            return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                        };
+
+                        const outletIcon = (isOpen) => window.L.divIcon({
+                            className: '',
+                            html: `<div class="lm-map-marker ${isOpen ? 'is-open' : 'is-closed'}">${isOpen
+                                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></svg>'
+                                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</div>`,
+                            iconSize: [28, 28],
+                            iconAnchor: [14, 14],
+                            popupAnchor: [0, -14],
+                        });
+
+                        const customerIcon = () => window.L.divIcon({
+                            className: '',
+                            html: '<div class="lm-customer-marker"></div>',
+                            iconSize: [30, 30],
+                            iconAnchor: [15, 15],
+                            popupAnchor: [0, -15],
+                        });
+
+                        const popupHtml = (outlet) => {
+                            const customer = customerMarker?.getLatLng();
+                            const distance = customer
+                                ? formatDistance(haversine(customer.lat, customer.lng, outlet.lat, outlet.lng))
+                                : '-';
+                            const price = formatRupiah(outlet.min_price);
+                            const address = outlet.address
+                                ? `<div class="lm-popup-meta">${escapeHtml(outlet.address)}</div>`
+                                : '';
+                            const priceText = price
+                                ? `<div class="lm-popup-meta">Mulai ${price}/kg</div>`
+                                : '';
+
+                            return `<div><div class="lm-popup-title">${escapeHtml(outlet.name)}</div>${address}<div class="lm-popup-meta">${escapeHtml(outlet.open_label)} &middot; ${distance} dari lokasi Anda</div>${priceText}<a class="lm-popup-link" href="${escapeHtml(outlet.url)}">Lihat outlet &rarr;</a></div>`;
+                        };
+
+                        const fitAll = () => {
+                            if (!mapInstance) {
+                                return;
+                            }
+
+                            const points = outletMarkers.map((marker) => marker.getLatLng());
+
+                            if (customerMarker) {
+                                points.push(customerMarker.getLatLng());
+                            }
+
+                            if (points.length === 0) {
+                                return;
+                            }
+
+                            const bounds = window.L.latLngBounds(points);
+
+                            mapInstance.fitBounds(bounds, { padding: [28, 28], maxZoom: 14 });
+                        };
+
+                        const showAllOutlets = () => {
+                            if (outletMarkers.length === 0) {
+                                const label = document.getElementById('laundry-nearest-label');
+
+                                if (label) {
+                                    label.textContent = 'Belum ada outlet dengan titik lokasi.';
+                                }
+
+                                return;
+                            }
+
+                            fitAll();
+                        };
+
+                        const updateNearest = () => {
+                            const label = document.getElementById('laundry-nearest-label');
+
+                            if (!label || !customerMarker) {
+                                return;
+                            }
+
+                            if (outletData.length === 0) {
+                                label.textContent = 'Belum ada outlet dengan titik lokasi.';
+                                return;
+                            }
+
+                            const origin = customerMarker.getLatLng();
+                            let nearest = null;
+
+                            outletData.forEach((outlet) => {
+                                const distance = haversine(origin.lat, origin.lng, outlet.lat, outlet.lng);
+
+                                if (!nearest || distance < nearest.distance) {
+                                    nearest = { ...outlet, distance };
+                                }
+                            });
+
+                            label.textContent = nearest
+                                ? `Terdekat: ${nearest.name} · ${formatDistance(nearest.distance)}`
+                                : 'Pilih titik lokasi Anda.';
+                        };
+
+                        const setCustomerLocation = (latitude, longitude, recenter = false) => {
+                            if (!customerMarker) {
+                                return;
+                            }
+
+                            customerMarker.setLatLng([latitude, longitude]);
+                            window.__laundryMapCustomer = { lat: latitude, lng: longitude };
+                            updateNearest();
+
+                            if (recenter && mapInstance) {
+                                if (outletMarkers.length > 0) {
+                                    fitAll();
+                                } else {
+                                    mapInstance.setView([latitude, longitude], Math.max(mapInstance.getZoom(), 13));
+                                }
+                            }
+                        };
+
+                        const locateCustomer = () => {
+                            const label = document.getElementById('laundry-nearest-label');
+
+                            if (!navigator.geolocation) {
+                                if (label) {
+                                    label.textContent = 'Perangkat tidak mendukung lokasi. Geser titik biru secara manual.';
+                                }
+
+                                return;
+                            }
+
+                            if (label) {
+                                label.textContent = 'Mendeteksi lokasi Anda...';
+                            }
+
+                            navigator.geolocation.getCurrentPosition(
+                                (position) => setCustomerLocation(position.coords.latitude, position.coords.longitude, true),
+                                () => {
+                                    if (label) {
+                                        label.textContent = 'Lokasi perangkat tidak tersedia. Klik peta atau geser titik biru.';
+                                    }
+
+                                    updateNearest();
+                                },
+                                { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+                            );
+                        };
+
+                        const isMapFullscreen = () => {
+                            const shell = document.getElementById('laundry-map-shell');
+
+                            return Boolean(shell && (document.fullscreenElement === shell || shell.classList.contains('is-map-fullscreen')));
+                        };
+
+                        const setFullscreenUi = (fullscreen) => {
+                            const button = document.getElementById('laundry-fullscreen-map');
+                            const expandIcon = button?.querySelector('[data-fullscreen-icon="expand"]');
+                            const collapseIcon = button?.querySelector('[data-fullscreen-icon="collapse"]');
+
+                            if (!button) {
+                                return;
+                            }
+
+                            button.title = fullscreen ? 'Keluar dari peta layar penuh' : 'Buka peta layar penuh';
+                            button.setAttribute('aria-label', button.title);
+                            expandIcon?.classList.toggle('hidden', fullscreen);
+                            collapseIcon?.classList.toggle('hidden', !fullscreen);
+                        };
+
+                        const exitCssFullscreen = () => {
+                            const shell = document.getElementById('laundry-map-shell');
+
+                            shell?.classList.remove('is-map-fullscreen');
+                            document.body.classList.remove('laundry-map-fullscreen-active');
+                            setFullscreenUi(false);
+                            window.setTimeout(() => mapInstance?.invalidateSize(), 120);
+                        };
+
+                        const toggleFullscreen = async () => {
+                            const shell = document.getElementById('laundry-map-shell');
+
+                            if (!shell) {
+                                return;
+                            }
+
+                            if (document.fullscreenElement === shell) {
+                                try {
+                                    await document.exitFullscreen();
+                                } catch (error) {
+                                    exitCssFullscreen();
+                                }
+
+                                return;
+                            }
+
+                            if (shell.classList.contains('is-map-fullscreen')) {
+                                exitCssFullscreen();
+
+                                return;
+                            }
+
+                            if (shell.requestFullscreen) {
+                                try {
+                                    await shell.requestFullscreen();
+                                    setFullscreenUi(true);
+
+                                    return;
+                                } catch (error) {
+                                    // Browser menolak Fullscreen API, gunakan mode overlay CSS.
+                                }
+                            }
+
+                            shell.classList.add('is-map-fullscreen');
+                            document.body.classList.add('laundry-map-fullscreen-active');
+                            setFullscreenUi(true);
+                            window.setTimeout(() => mapInstance?.invalidateSize(), 120);
+                        };
+
+                        const bindControls = () => {
+                            const locateButton = document.getElementById('laundry-use-location');
+
+                            if (locateButton && !locateButton.dataset.bound) {
+                                locateButton.dataset.bound = '1';
+                                locateButton.addEventListener('click', locateCustomer);
+                            }
+
+                            const showAllButton = document.getElementById('laundry-show-all-outlets');
+
+                            if (showAllButton && !showAllButton.dataset.bound) {
+                                showAllButton.dataset.bound = '1';
+                                showAllButton.addEventListener('click', showAllOutlets);
+                            }
+
+                            const fullscreenButton = document.getElementById('laundry-fullscreen-map');
+
+                            if (fullscreenButton && !fullscreenButton.dataset.bound) {
+                                fullscreenButton.dataset.bound = '1';
+                                fullscreenButton.addEventListener('click', toggleFullscreen);
+                            }
+
+                            setFullscreenUi(isMapFullscreen());
+                        };
+
+                        const initMap = () => {
+                            const element = document.getElementById('laundry-map');
+
+                            if (!element) {
+                                return;
+                            }
+
+                            if (typeof window.L === 'undefined') {
+                                const label = document.getElementById('laundry-nearest-label');
+
+                                if (label) {
+                                    label.textContent = 'Peta tidak dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+                                }
+
+                                return;
+                            }
+
+                            if (element.dataset.mapReady === '1' && mapInstance?.getContainer() === element) {
+                                return;
+                            }
+
+                            if (mapInstance && mapInstance.getContainer() !== element) {
+                                try {
+                                    mapInstance.remove();
+                                } catch (error) {
+                                    // Abaikan instance lama yang sudah terlepas dari DOM.
+                                }
+
+                                mapInstance = null;
+                                customerMarker = null;
+                                outletMarkers = [];
+                            }
+
+                            try {
+                                outletData = JSON.parse(element.dataset.tenants || '[]');
+                            } catch (error) {
+                                outletData = [];
+                            }
+
+                            const customer = window.__laundryMapCustomer || {
+                                lat: BANYUWANGI_CENTER[0],
+                                lng: BANYUWANGI_CENTER[1],
+                            };
+
+                            mapInstance = window.L.map(element, {
+                                zoomControl: false,
+                                scrollWheelZoom: true,
+                                worldCopyJump: true,
+                            }).setView([customer.lat, customer.lng], 13);
+
+                            window.L.control.zoom({ position: 'topright' }).addTo(mapInstance);
+                            window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                maxZoom: 19,
+                                attribution: '&copy; OpenStreetMap',
+                            }).addTo(mapInstance);
+
+                            customerMarker = window.L.marker([customer.lat, customer.lng], {
+                                draggable: true,
+                                icon: customerIcon(),
+                                zIndexOffset: 1000,
+                            }).addTo(mapInstance);
+
+                            customerMarker.bindPopup('Lokasi Anda. Geser titik ini untuk menyesuaikan posisi.');
+                            customerMarker.on('dragend', () => {
+                                const position = customerMarker.getLatLng();
+                                window.__laundryMapCustomer = { lat: position.lat, lng: position.lng };
+                                updateNearest();
+                            });
+
+                            outletMarkers = outletData.map((outlet) => {
+                                const marker = window.L.marker([outlet.lat, outlet.lng], {
+                                    icon: outletIcon(Boolean(outlet.is_open)),
+                                    title: outlet.name,
+                                }).addTo(mapInstance);
+
+                                marker.bindPopup(popupHtml(outlet));
+                                marker.on('click', () => marker.setPopupContent(popupHtml(outlet)));
+
+                                return marker;
+                            });
+
+                            mapInstance.on('click', (event) => {
+                                setCustomerLocation(event.latlng.lat, event.latlng.lng);
+                            });
+
+                            element.dataset.mapReady = '1';
+                            bindControls();
+                            updateNearest();
+
+                            if (outletMarkers.length > 0) {
+                                fitAll();
+                            }
+
+                            if (!window.__laundryMapCustomer) {
+                                window.setTimeout(locateCustomer, 300);
+                            }
+
+                            window.setTimeout(() => mapInstance?.invalidateSize(), 150);
+                        };
+
+                        const scheduleInit = () => {
+                            if (scheduled) {
+                                return;
+                            }
+
+                            scheduled = true;
+                            window.requestAnimationFrame(() => {
+                                scheduled = false;
+                                initMap();
+                            });
+                        };
+
+                        const registerLivewireHooks = () => {
+                            if (livewireHooksReady || !window.Livewire) {
+                                return;
+                            }
+
+                            livewireHooksReady = true;
+                            window.Livewire.hook('morph.updated', scheduleInit);
+                        };
+
+                        document.addEventListener('fullscreenchange', () => {
+                            setFullscreenUi(isMapFullscreen());
+                            window.setTimeout(() => mapInstance?.invalidateSize(), 120);
+                        });
+                        document.addEventListener('keydown', (event) => {
+                            if (event.key === 'Escape') {
+                                exitCssFullscreen();
+                            }
+                        });
+                        document.addEventListener('livewire:init', registerLivewireHooks);
+                        document.addEventListener('livewire:navigated', () => {
+                            bindControls();
+                            scheduleInit();
+                        });
+                        document.addEventListener('DOMContentLoaded', () => {
+                            bindControls();
+                            scheduleInit();
+                        });
+
+                        registerLivewireHooks();
+
+                        if (document.readyState !== 'loading') {
+                            bindControls();
+                            scheduleInit();
+                        }
+                    })();
+                </script>
             </aside>
 
             <div class="order-1 min-w-0 lg:order-2">

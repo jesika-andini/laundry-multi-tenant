@@ -109,7 +109,11 @@ class LaundrySearch extends Component
             ->sortBy('name')
             ->values();
 
-        $tenants = Tenant::query()
+        $activeServiceScope = function (Builder $query): void {
+            $query->withoutGlobalScope('tenant')->where('status', 'Aktif');
+        };
+
+        $baseQuery = Tenant::query()
             ->where('status', 'Aktif')
             ->when($this->location !== '', function (Builder $query): void {
                 $term = '%'.$this->location.'%';
@@ -135,7 +139,16 @@ class LaundrySearch extends Component
                         ->where('price', '<=', $this->maxPrice);
                 });
             })
-            ->when($this->status === '24jam', fn (Builder $query) => $query->whereRaw('MOD(id, 4) = 0'))
+            ->when($this->status === '24jam', fn (Builder $query) => $query->whereRaw('MOD(id, 4) = 0'));
+
+        $mapTenants = Tenant::query()
+            ->where('status', 'Aktif')
+            ->withMin(['services as min_price' => $activeServiceScope], 'price')
+            ->get()
+            ->filter(fn (Tenant $tenant): bool => $tenant->hasCoordinates())
+            ->values();
+
+        $tenants = (clone $baseQuery)
             ->with([
                 'services' => function (HasMany $query): void {
                     $query->withoutGlobalScope('tenant')
@@ -145,15 +158,9 @@ class LaundrySearch extends Component
                 },
             ])
             ->withCount([
-                'services as active_services_count' => function (Builder $query): void {
-                    $query->withoutGlobalScope('tenant')->where('status', 'Aktif');
-                },
+                'services as active_services_count' => $activeServiceScope,
             ])
-            ->withMin([
-                'services as min_price' => function (Builder $query): void {
-                    $query->withoutGlobalScope('tenant')->where('status', 'Aktif');
-                },
-            ], 'price')
+            ->withMin(['services as min_price' => $activeServiceScope], 'price')
             ->when($this->sort === 'price', fn (Builder $query) => $query->orderBy('min_price'))
             ->when($this->sort === 'rating', fn (Builder $query) => $query->orderByDesc('active_services_count'))
             ->when(! in_array($this->sort, ['price', 'rating'], true), fn (Builder $query) => $query->orderBy('name'))
@@ -161,6 +168,7 @@ class LaundrySearch extends Component
 
         return view('livewire.laundry-search', [
             'tenants' => $tenants,
+            'mapTenants' => $mapTenants,
             'serviceFilters' => $serviceFilters,
             'areaName' => $this->location !== '' ? $this->location : 'Banyuwangi',
         ]);
