@@ -35,14 +35,5 @@
                 Cari Sekarang
             </button>
         </div>
-
-        @if (count($serviceOptions) > 0)
-            <div class="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto px-1 pb-0.5">
-                <span class="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.15em] text-slate-400">Populer:</span>
-                @foreach (array_slice($serviceOptions, 0, 5) as $serviceName)
-                    <button type="button" wire:click="$set('service', @js($serviceName))" class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">{{ $serviceName }}</button>
-                @endforeach
-            </div>
-        @endif
     </form>
 </div>
