@@ -47,10 +47,6 @@
                         Area {{ $areaName }} &amp; Sekitarnya
                     </p>
                     <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-[2.6rem]">Cari Laundry Terdekat &amp; Terbaik</h1>
-                    <p class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-                        <svg class="h-4 w-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                        Ditemukan {{ number_format($tenants->total()) }} Mitra Laundry tervalidasi di sekitarmu
-                    </p>
                 </div>
 
                 <div class="flex items-center gap-2">
