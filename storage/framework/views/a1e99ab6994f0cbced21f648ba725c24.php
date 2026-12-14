@@ -50,11 +50,7 @@
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </label>
 
-                    <div class="flex items-center justify-between gap-2 sm:justify-end">
-                        <span class="inline-flex items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-slate-500">
-                            <svg class="h-4 w-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 19-9-9 19-2-8-8-2Z"/></svg>
-                            Peta Aktif <span class="text-slate-400">(2.5 km)</span>
-                        </span>
+                    <div class="flex items-center justify-end gap-2">
                         <button type="submit" wire:loading.attr="disabled" wire:target="search" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-70">
                             Perbarui Pencarian
                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
