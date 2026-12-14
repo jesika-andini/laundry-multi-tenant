@@ -1,3 +1,4 @@
+
 <div>
     <section class="bg-gradient-to-b from-[#eef5ff] to-[#f6f8fc]">
         <div class="mx-auto max-w-7xl px-5 pb-7 pt-7">
@@ -236,15 +237,147 @@
                                 Unduh Invoice PDF
                             </a>
 
-                            @if ($order->status === 'Selesai')
-                                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[10px] font-extrabold text-amber-700 transition hover:bg-amber-100">
-                                    <span class="text-amber-400">★★★★★</span> Beri Penilaian via WhatsApp
-                                </a>
-                            @else
-                                <button type="button" disabled class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[10px] font-extrabold text-slate-400" title="Tersedia setelah pesanan selesai">
-                                    <span class="text-slate-300">★★★★★</span> Beri Penilaian
+                            {{-- FITUR PENILAIAN WEBSITE --}}
+                            @if ($existingRating)
+                                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-xs font-extrabold text-emerald-800">
+                                            Penilaian Terkirim
+                                        </p>
+                                        <span class="text-xs font-bold text-emerald-700">
+                                            {{ $existingRating->rating }}/5
+                                        </span>
+                                    </div>
+
+                                    <div class="mt-2 flex gap-1 text-xl text-amber-400">
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <span>{{ $i <= $existingRating->rating ? '★' : '☆' }}</span>
+                                        @endfor
+                                    </div>
+
+                                    @if ($existingRating->review)
+                                        <p class="mt-2 text-[11px] leading-5 text-slate-600">
+                                            "{{ $existingRating->review }}"
+                                        </p>
+                                    @endif
+
+                                    <p class="mt-2 text-[9px] font-semibold text-emerald-700">
+                                        Terima kasih sudah memberikan penilaian.
+                                    </p>
+                                </div>
+
+                            @elseif ($order->status === 'Selesai')
+                                <button
+                                    type="button"
+                                    wire:click="openRatingForm"
+                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[10px] font-extrabold text-amber-700 transition hover:bg-amber-100"
+                                >
+                                    <span class="text-amber-400">★★★★★</span>
+                                    Beri Penilaian
                                 </button>
-                                <p class="text-center text-[9px] text-slate-400">Penilaian tersedia setelah pesanan selesai.</p>
+
+                                @if ($ratingMessage)
+                                    <p class="text-center text-[10px] font-semibold text-emerald-600">
+                                        {{ $ratingMessage }}
+                                    </p>
+                                @endif
+
+                                @if ($showRatingForm)
+                                    <div class="mt-3 rounded-xl border border-slate-200 bg-white p-4">
+                                        <h3 class="text-sm font-extrabold text-slate-900">
+                                            Berikan Penilaian
+                                        </h3>
+
+                                        <p class="mt-1 text-[10px] text-slate-500">
+                                            Bagaimana pengalaman laundry kamu?
+                                        </p>
+
+                                        <div class="mt-4">
+                                            <p class="text-[10px] font-bold text-slate-600">
+                                                Pilih bintang
+                                            </p>
+
+                                            <div class="mt-2 flex items-center gap-2">
+                                                @for ($i = 1; $i <= 5; $i++)
+                                                    <button
+                                                        type="button"
+                                                        wire:click="$set('ratingScore', {{ $i }})"
+                                                        class="text-3xl transition hover:scale-110 {{ $ratingScore >= $i ? 'text-amber-400' : 'text-slate-300' }}"
+                                                        aria-label="Beri {{ $i }} bintang"
+                                                    >
+                                                        ★
+                                                    </button>
+                                                @endfor
+                                            </div>
+
+                                            @error('ratingScore')
+                                                <p class="mt-1 text-[10px] text-rose-600">
+                                                    {{ $message }}
+                                                </p>
+                                            @enderror
+                                        </div>
+
+                                        <div class="mt-4">
+                                            <label class="text-[10px] font-bold text-slate-600">
+                                                Ulasan (opsional)
+                                            </label>
+
+                                            <textarea
+                                                wire:model="review"
+                                                rows="3"
+                                                maxlength="1000"
+                                                placeholder="Ceritakan pengalaman kamu menggunakan layanan ini..."
+                                                class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            ></textarea>
+
+                                            @error('review')
+                                                <p class="mt-1 text-[10px] text-rose-600">
+                                                    {{ $message }}
+                                                </p>
+                                            @enderror
+                                        </div>
+
+                                        <div class="mt-4 flex gap-2">
+                                            <button
+                                                type="button"
+                                                wire:click="closeRatingForm"
+                                                class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 transition hover:bg-slate-50"
+                                            >
+                                                Batal
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                wire:click="submitRating"
+                                                wire:loading.attr="disabled"
+                                                wire:target="submitRating"
+                                                class="flex-1 rounded-lg bg-blue-600 px-3 py-2 text-[10px] font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                                            >
+                                                <span wire:loading.remove wire:target="submitRating">
+                                                    Kirim Penilaian
+                                                </span>
+
+                                                <span wire:loading wire:target="submitRating">
+                                                    Mengirim...
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+
+                            @else
+                                <button
+                                    type="button"
+                                    disabled
+                                    class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[10px] font-extrabold text-slate-400"
+                                >
+                                    <span class="text-slate-300">★★★★★</span>
+                                    Beri Penilaian
+                                </button>
+
+                                <p class="text-center text-[9px] text-slate-400">
+                                    Penilaian tersedia setelah pesanan selesai.
+                                </p>
                             @endif
                         </div>
                     </div>

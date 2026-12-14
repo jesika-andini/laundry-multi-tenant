@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Rating;
 use App\Services\MidtransService;
 use App\Services\OrderService;
 use Illuminate\Support\Facades\Auth;
@@ -12,7 +13,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.customer')]
-#[Title('Detail Pesanan — LaundryHub')]
+#[Title('Detail Pesanan - LaundryHub')]
 class OrderTracking extends Component
 {
     public int $orderId;
@@ -20,6 +21,14 @@ class OrderTracking extends Component
     public bool $showDetail = false;
 
     public bool $showQrisModal = false;
+
+    public bool $showRatingForm = false;
+
+    public int $ratingScore = 0;
+
+    public string $review = '';
+
+    public string $ratingMessage = '';
 
     public string $paymentRefreshMessage = '';
 
@@ -37,6 +46,67 @@ class OrderTracking extends Component
         $this->showDetail = ! $this->showDetail;
     }
 
+    public function openRatingForm(): void
+    {
+        $order = $this->findOrder();
+
+        if ($order->status !== 'Selesai') {
+            $this->ratingMessage = 'Penilaian hanya tersedia setelah pesanan selesai.';
+            return;
+        }
+
+        if (Rating::where('order_id', $order->id)->exists()) {
+            $this->ratingMessage = 'Pesanan ini sudah pernah diberi penilaian.';
+            return;
+        }
+
+        $this->showRatingForm = true;
+        $this->ratingMessage = '';
+    }
+
+    public function closeRatingForm(): void
+    {
+        $this->showRatingForm = false;
+        $this->ratingMessage = '';
+    }
+
+    public function submitRating(): void
+    {
+        $order = $this->findOrder();
+
+        if ($order->status !== 'Selesai') {
+            $this->ratingMessage = 'Penilaian hanya dapat diberikan setelah pesanan selesai.';
+            return;
+        }
+
+        if (Rating::where('order_id', $order->id)->exists()) {
+            $this->ratingMessage = 'Pesanan ini sudah memiliki penilaian.';
+            $this->showRatingForm = false;
+            return;
+        }
+
+        $validated = $this->validate([
+            'ratingScore' => ['required', 'integer', 'between:1,5'],
+            'review' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'ratingScore.required' => 'Silakan pilih jumlah bintang.',
+            'ratingScore.between' => 'Penilaian harus antara 1 sampai 5 bintang.',
+            'review.max' => 'Ulasan maksimal 1000 karakter.',
+        ]);
+
+        Rating::create([
+            'order_id' => $order->id,
+            'tenant_id' => $order->tenant_id,
+            'customer_id' => $order->customer_id,
+            'rating' => $validated['ratingScore'],
+            'review' => trim($validated['review'] ?? '') ?: null,
+        ]);
+
+        $this->reset(['ratingScore', 'review', 'showRatingForm']);
+
+        $this->ratingMessage = 'Terima kasih! Penilaian berhasil dikirim.';
+    }
+
     public function refreshPaymentStatus(): void
     {
         $payment = $this->findOrder()
@@ -47,7 +117,6 @@ class OrderTracking extends Component
 
         if (! $payment) {
             $this->paymentRefreshMessage = 'Data pembayaran belum tersedia.';
-
             return;
         }
 
@@ -56,7 +125,6 @@ class OrderTracking extends Component
 
         if ($payment->status === 'Berhasil') {
             $this->paymentRefreshMessage = 'Pembayaran QRIS berhasil diterima.';
-
             return;
         }
 
@@ -80,6 +148,7 @@ class OrderTracking extends Component
         $this->orderActionMessage = '';
 
         $order = $this->findOrder();
+
         $payment = $order->payments()
             ->withoutGlobalScope('tenant')
             ->latest('id')
@@ -87,7 +156,6 @@ class OrderTracking extends Component
 
         if (! $this->canPayQris($order, $payment)) {
             $this->orderActionMessage = 'Pembayaran QRIS tidak tersedia untuk pesanan ini.';
-
             return;
         }
 
@@ -108,13 +176,11 @@ class OrderTracking extends Component
 
             if ($this->paymentIsSettled((string) $payment->status)) {
                 $this->orderActionMessage = 'Pembayaran QRIS sudah berhasil diterima.';
-
                 return;
             }
 
             if (! $midtrans->cancelUnpaidTransaction($payment)) {
                 $this->orderActionMessage = 'Kode QRIS lama tidak dapat dibatalkan. Silakan coba lagi.';
-
                 return;
             }
 
@@ -127,7 +193,6 @@ class OrderTracking extends Component
             $this->paymentRefreshMessage = 'Kode QRIS siap digunakan.';
         } catch (\Throwable $exception) {
             report($exception);
-
             $this->orderActionMessage = 'Kode QRIS gagal dibuat. Silakan coba lagi beberapa saat.';
         }
     }
@@ -139,13 +204,11 @@ class OrderTracking extends Component
 
         if (! $orderService->canDeleteUnpaid($order)) {
             $this->orderActionMessage = 'Pesanan hanya bisa dihapus sebelum pembayaran berhasil.';
-
             return;
         }
 
         if (! $orderService->deleteUnpaid($order, app(MidtransService::class))) {
             $this->orderActionMessage = 'Pesanan tidak dapat dihapus karena pembayaran masih aktif atau gagal dibatalkan.';
-
             return;
         }
 
@@ -183,16 +246,26 @@ class OrderTracking extends Component
     public function render()
     {
         $order = $this->findOrder();
+
         $timeline = $this->timeline($order);
-        $payment = $order->payments()->withoutGlobalScope('tenant')->latest('id')->first();
+
+        $payment = $order->payments()
+            ->withoutGlobalScope('tenant')
+            ->latest('id')
+            ->first();
+
+        $existingRating = Rating::where('order_id', $order->id)->first();
+
         $paymentStatus = $payment?->status ?: ($order->payment_status ?: 'Menunggu Pembayaran');
         $qrisExpiresAt = $payment?->expires_at;
         $qrisExpired = $qrisExpiresAt !== null && $qrisExpiresAt->isPast();
+
         $qrisInactive = $payment !== null && in_array(
             strtolower(trim((string) $payment->status)),
             ['gagal', 'kedaluwarsa', 'dibatalkan', 'failed', 'expired', 'cancelled'],
             true,
         );
+
         $qrisCanBeShown = $payment !== null
             && (filled($payment->qris_qr_string) || filled($payment->qris_image_url))
             && ! $qrisExpired
@@ -225,6 +298,7 @@ class OrderTracking extends Component
             'pickupLabel' => 'Drop off di outlet',
             'weightLabel' => rtrim(rtrim(number_format((float) $order->weight, 2, ',', '.'), '0'), ','),
             'totalLabel' => number_format((float) ($order->total_price ?? $order->total ?? 0), 0, ',', '.'),
+            'existingRating' => $existingRating,
         ]);
     }
 
@@ -300,12 +374,13 @@ class OrderTracking extends Component
 
         $currentStep = in_array($order->status, ['Siap Diambil', 'Selesai'], true) ? 2 : 1;
         $finished = $order->status === 'Selesai';
+
         $histories = $order->statusHistories()
             ->withoutGlobalScope('tenant')
             ->orderBy('created_at')
             ->get();
-        $historyByStatus = $histories->keyBy('status');
 
+        $historyByStatus = $histories->keyBy('status');
         $steps = [];
 
         foreach ($definitions as $number => $definition) {
