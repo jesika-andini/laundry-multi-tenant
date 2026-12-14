@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Admin\TenantPayouts;
 use App\Livewire\Checkout;
 use App\Livewire\CustomerOrders;
 use App\Livewire\OrderTracking;
@@ -9,6 +10,7 @@ use App\Livewire\TenantDashboard;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Tenant;
+use App\Models\TenantPayout;
 use App\Models\User;
 use App\Services\MidtransService;
 use Illuminate\Database\Schema\Blueprint;
@@ -26,6 +28,7 @@ class MidtransPaymentTest extends TestCase
         parent::setUp();
 
         Schema::dropIfExists('complaints');
+        Schema::dropIfExists('tenant_payouts');
         Schema::dropIfExists('order_status_histories');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('orders');
@@ -133,11 +136,26 @@ class MidtransPaymentTest extends TestCase
             $table->string('status')->default('Menunggu');
             $table->timestamps();
         });
+
+        Schema::create('tenant_payouts', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id');
+            $table->unsignedBigInteger('order_id')->unique();
+            $table->decimal('gross_amount', 12, 2);
+            $table->decimal('platform_fee', 12, 2);
+            $table->decimal('net_amount', 12, 2);
+            $table->string('status')->default('Menunggu Penyaluran');
+            $table->string('transfer_reference')->nullable();
+            $table->timestamp('paid_at')->nullable();
+            $table->unsignedBigInteger('processed_by')->nullable();
+            $table->timestamps();
+        });
     }
 
     protected function tearDown(): void
     {
         Schema::dropIfExists('complaints');
+        Schema::dropIfExists('tenant_payouts');
         Schema::dropIfExists('order_status_histories');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('orders');
@@ -865,6 +883,138 @@ class MidtransPaymentTest extends TestCase
         $this->assertDatabaseHas('payments', ['order_id' => $order->id]);
 
         Http::assertNothingSent();
+    }
+
+    public function test_pesanan_qris_selesai_membuat_penyaluran_dana_tenant(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $tenantUser = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Admin Laundry Payout',
+            'email' => 'payout@example.test',
+            'password' => 'password',
+            'role' => 'tenant',
+            'status' => 'Aktif',
+        ]);
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-QRIS-SELESAI',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Siap Diambil',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+            'platform_fee' => 1000,
+        ]);
+
+        $this->actingAs($tenantUser);
+
+        Livewire::test(TenantDashboard::class)
+            ->call('advanceOrder', $order->id)
+            ->assertSet('feedback', 'Status pesanan berhasil diperbarui menjadi Selesai.');
+
+        $this->assertDatabaseHas('tenant_payouts', [
+            'tenant_id' => $tenant->id,
+            'order_id' => $order->id,
+            'gross_amount' => 24000,
+            'platform_fee' => 1000,
+            'net_amount' => 23000,
+            'status' => 'Menunggu Penyaluran',
+        ]);
+
+        Livewire::test(TenantDashboard::class)
+            ->call('advanceOrder', $order->id)
+            ->assertSet('feedback', 'Status pesanan ini sudah final.');
+
+        $this->assertSame(1, TenantPayout::query()->where('order_id', $order->id)->count());
+    }
+
+    public function test_pesanan_cod_selesai_tidak_membuat_penyaluran_dana_platform(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $tenantUser = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Admin Laundry COD',
+            'email' => 'payout-cod@example.test',
+            'password' => 'password',
+            'role' => 'tenant',
+            'status' => 'Aktif',
+        ]);
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-COD-SELESAI',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Siap Diambil',
+            'payment_method' => 'COD',
+            'payment_status' => 'Menunggu Pembayaran',
+            'platform_fee' => 1000,
+        ]);
+
+        $this->actingAs($tenantUser);
+
+        Livewire::test(TenantDashboard::class)
+            ->call('advanceOrder', $order->id)
+            ->assertSet('feedback', 'Status pesanan berhasil diperbarui menjadi Selesai.');
+
+        $this->assertDatabaseMissing('tenant_payouts', ['order_id' => $order->id]);
+    }
+
+    public function test_super_admin_bisa_mencatat_penyaluran_dana_tenant(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $admin = User::create([
+            'name' => 'Super Admin Payout',
+            'email' => 'admin-payout@example.test',
+            'password' => 'password',
+            'role' => 'admin',
+            'status' => 'Aktif',
+        ]);
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-PAYOUT-ADMIN',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Selesai',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+            'platform_fee' => 1000,
+        ]);
+
+        $payout = TenantPayout::create([
+            'tenant_id' => $tenant->id,
+            'order_id' => $order->id,
+            'gross_amount' => 24000,
+            'platform_fee' => 1000,
+            'net_amount' => 23000,
+            'status' => 'Menunggu Penyaluran',
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(TenantPayouts::class)
+            ->set('transferReferences.'.$payout->id, 'TRF-20261213-001')
+            ->call('recordTransfer', $payout->id)
+            ->assertSet('feedback', 'Penyaluran dicatat. Pastikan transfer bank sudah dilakukan sesuai referensi.');
+
+        $payout->refresh();
+
+        $this->assertSame('Tersalurkan', $payout->status);
+        $this->assertSame('TRF-20261213-001', $payout->transfer_reference);
+        $this->assertNotNull($payout->paid_at);
+        $this->assertSame($admin->id, $payout->processed_by);
     }
 
     public function test_pesanan_yang_sudah_dibayar_tidak_bisa_dihapus(): void

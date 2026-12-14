@@ -120,12 +120,6 @@
                     </div>
 
                     <div class="flex items-center gap-2 sm:gap-3">
-                        <a href="{{ route('admin.complaints.index') }}" class="relative grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-teal-200 hover:text-teal-600" title="Komplain aktif">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-                            @if ($openComplaints > 0)
-                                <span class="absolute -right-0.5 -top-0.5 grid h-4 min-w-[1rem] place-items-center rounded-full bg-rose-500 px-1 text-[8px] font-extrabold text-white ring-2 ring-white">{{ $openComplaints }}</span>
-                            @endif
-                        </a>
                         <a href="{{ route('admin.tenants.index') }}" class="hidden rounded-lg bg-teal-600 px-4 py-2 text-[10px] font-extrabold text-white shadow-sm transition hover:bg-teal-700 sm:inline-flex">Kelola Tenant</a>
                         <form method="POST" action="{{ route('customer.logout') }}">
                             @csrf

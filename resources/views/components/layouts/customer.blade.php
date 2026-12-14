@@ -81,14 +81,6 @@
                         {{ $roleLabel }}
                     </span>
 
-                    <button type="button" class="relative hidden h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-blue-200 hover:text-blue-600 sm:grid" title="Notifikasi">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                            <path d="M10 21h4"/>
-                        </svg>
-                        <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-400 ring-2 ring-white"></span>
-                    </button>
-
                     <a href="{{ $ordersUrl }}" class="relative grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-blue-200 hover:text-blue-600" title="Pesanan aktif">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M6 7h12l1 13H5L6 7Z"/>
