@@ -16,7 +16,7 @@
         $reviewsFor = fn ($tenant) => number_format(310 + (($tenant->id * 97) % 1200), 0, ',', '.');
         $distanceFor = fn ($tenant) => number_format(0.8 + (($tenant->id * 7) % 42) / 10, 1, ',', '');
         $badgeFor = fn ($tenant) => collect(['Terverifikasi', 'Layanan Kilat', 'Spesialis Sepatu', 'Premium Laundry', '24 Jam Non-Stop'])->get($tenant->id % 5);
-        $openLabelFor = fn ($tenant) => $tenant->id % 4 === 0 ? 'Buka 24 Jam' : 'Buka 08.00 - 21.00';
+        $openLabelFor = fn ($tenant) => $tenant->is_open ? 'Buka' : 'Tutup';
         $filterUrl = function (array $overrides = [], array $remove = []): string {
             $query = request()->query();
             unset($query['page']);

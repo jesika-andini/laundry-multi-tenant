@@ -28,9 +28,20 @@ class TenantDashboard extends Component
 
     public string $feedback = '';
 
+    public string $outletStatusFeedback = '';
+
     public function mount(): void
     {
         $this->tenant();
+    }
+
+    public function toggleOutletStatus(): void
+    {
+        $tenant = $this->tenant();
+        $tenant->update(['is_open' => ! $tenant->is_open]);
+        $this->outletStatusFeedback = $tenant->is_open
+            ? 'Outlet sekarang ditampilkan sebagai buka.'
+            : 'Outlet sekarang ditampilkan sebagai tutup.';
     }
 
     public function setOrderFilter(string $filter): void
@@ -152,6 +163,7 @@ class TenantDashboard extends Component
 
         return view('livewire.tenant-dashboard', [
             'tenant' => $tenant,
+            'outletStatusFeedback' => $this->outletStatusFeedback,
             'newToday' => $newToday,
             'pendingConfirmation' => $pendingConfirmation,
             'processing' => $processing,

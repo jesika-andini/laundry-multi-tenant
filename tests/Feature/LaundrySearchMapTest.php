@@ -30,6 +30,7 @@ class LaundrySearchMapTest extends TestCase
             $table->text('description')->nullable();
             $table->string('image_path')->nullable();
             $table->string('status')->default('Aktif');
+            $table->boolean('is_open')->default(true);
             $table->timestamps();
         });
 

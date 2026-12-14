@@ -29,6 +29,7 @@ class Tenant extends Model
         'longitude',
         'description',
         'image_path',
+        'is_open',
         'status',
 
         // Kolom lama dipertahankan agar kompatibel dengan database versi awal.
@@ -43,6 +44,7 @@ class Tenant extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
+            'is_open' => 'boolean',
         ];
     }
 

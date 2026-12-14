@@ -11,26 +11,8 @@
     $reviewsFor = fn ($tenant) => number_format(310 + (($tenant->id * 97) % 1200), 0, ',', '.');
     $distanceFor = fn ($tenant) => number_format(0.8 + (($tenant->id * 7) % 42) / 10, 1, ',', '');
     $badgeFor = fn ($tenant) => collect(['Terverifikasi', 'Layanan Kilat', 'Spesialis Sepatu', 'Premium Laundry', '24 Jam Non-Stop'])->get($tenant->id % 5);
-    $isOpenFor = function ($tenant): bool {
-        if ($tenant->id % 5 === 0) {
-            return false;
-        }
-
-        if ($tenant->id % 4 === 0) {
-            return true;
-        }
-
-        $hour = (int) now()->format('G');
-
-        return $hour >= 8 && $hour < 21;
-    };
-    $openLabelFor = function ($tenant) use ($isOpenFor): string {
-        if (! $isOpenFor($tenant)) {
-            return 'Tutup';
-        }
-
-        return $tenant->id % 4 === 0 ? 'Buka 24 Jam' : 'Buka 08.00 - 21.00';
-    };
+    $isOpenFor = fn ($tenant): bool => (bool) $tenant->is_open;
+    $openLabelFor = fn ($tenant): string => $tenant->is_open ? 'Buka' : 'Tutup';
     $mapPoints = $mapTenants->map(fn ($tenant): array => [
         'id' => $tenant->id,
         'name' => $tenant->name,

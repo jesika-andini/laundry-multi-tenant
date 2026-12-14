@@ -64,6 +64,7 @@ class LaundryDirectoryController extends Controller
                         ->where('price', '<=', $maxPrice);
                 });
             })
+            ->when($status === 'buka', fn (Builder $query) => $query->where('is_open', true))
             ->when($status === '24jam', fn (Builder $query) => $query->whereRaw('MOD(id, 4) = 0'))
             ->with([
                 'services' => function (HasMany $query): void {

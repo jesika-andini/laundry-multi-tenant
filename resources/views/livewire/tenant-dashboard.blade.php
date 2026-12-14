@@ -28,6 +28,22 @@
         </div>
     </section>
 
+    <section class="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border {{ $tenant->is_open ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50' }} px-4 py-4 shadow-sm sm:px-5">
+        <div class="flex items-center gap-3">
+            <span class="h-3 w-3 rounded-full {{ $tenant->is_open ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+            <div>
+                <h2 class="text-sm font-extrabold {{ $tenant->is_open ? 'text-emerald-900' : 'text-rose-900' }}">Outlet {{ $tenant->is_open ? 'Sedang Buka' : 'Sedang Tutup' }}</h2>
+                <p class="mt-0.5 text-[10px] {{ $tenant->is_open ? 'text-emerald-700' : 'text-rose-700' }}">Status ini tampil di halaman pencarian dan peta pelanggan.</p>
+                @if ($outletStatusFeedback !== '')
+                    <p role="status" class="mt-1 text-[10px] font-bold text-slate-700">{{ $outletStatusFeedback }}</p>
+                @endif
+            </div>
+        </div>
+        <button type="button" wire:click="toggleOutletStatus" wire:loading.attr="disabled" wire:target="toggleOutletStatus" class="rounded-xl px-4 py-2.5 text-[10px] font-extrabold text-white shadow-sm transition disabled:opacity-60 {{ $tenant->is_open ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700' }}">
+            {{ $tenant->is_open ? 'Tutup Outlet' : 'Buka Outlet' }}
+        </button>
+    </section>
+
     @if ($feedback !== '' && ! $showOrderModal)
         <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[10px] font-semibold text-amber-800">{{ $feedback }}</div>
     @endif

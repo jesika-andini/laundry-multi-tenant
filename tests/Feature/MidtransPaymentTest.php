@@ -32,6 +32,7 @@ class MidtransPaymentTest extends TestCase
         Schema::dropIfExists('tenant_payouts');
         Schema::dropIfExists('tenant_payment_accounts');
         Schema::dropIfExists('order_status_histories');
+        Schema::dropIfExists('ratings');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('orders');
         Schema::dropIfExists('services');
@@ -61,6 +62,7 @@ class MidtransPaymentTest extends TestCase
             $table->string('phone')->nullable();
             $table->text('description')->nullable();
             $table->string('status')->default('Aktif');
+            $table->boolean('is_open')->default(true);
             $table->timestamps();
         });
 
@@ -110,6 +112,16 @@ class MidtransPaymentTest extends TestCase
             $table->decimal('discount', 12, 2)->default(0);
             $table->decimal('platform_fee', 12, 2)->default(0);
             $table->string('voucher_code')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('ratings', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id')->unique();
+            $table->unsignedBigInteger('tenant_id');
+            $table->unsignedBigInteger('customer_id');
+            $table->unsignedTinyInteger('rating');
+            $table->text('review')->nullable();
             $table->timestamps();
         });
 
@@ -751,6 +763,31 @@ class MidtransPaymentTest extends TestCase
             ->assertSet('feedback', 'Status pesanan berhasil diperbarui menjadi Diterima.');
 
         $this->assertSame('Diterima', $paid->fresh()->status);
+    }
+
+    public function test_admin_tenant_dapat_mengubah_status_buka_tutup_outlet(): void
+    {
+        [$tenant] = $this->makeTenantAndCustomer();
+        $tenantUser = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Admin Outlet',
+            'email' => 'admin-outlet@example.test',
+            'password' => 'password',
+            'role' => 'tenant',
+            'status' => 'Aktif',
+        ]);
+
+        $this->actingAs($tenantUser);
+
+        Livewire::test(TenantDashboard::class)
+            ->assertSee('Outlet Sedang Buka')
+            ->call('toggleOutletStatus')
+            ->assertSee('Outlet Sedang Tutup')
+            ->assertSet('outletStatusFeedback', 'Outlet sekarang ditampilkan sebagai tutup.')
+            ->call('toggleOutletStatus')
+            ->assertSee('Outlet Sedang Buka');
+
+        $this->assertTrue((bool) $tenant->fresh()->is_open);
     }
 
     public function test_pelanggan_bisa_menghapus_pesanan_yang_belum_dibayar(): void

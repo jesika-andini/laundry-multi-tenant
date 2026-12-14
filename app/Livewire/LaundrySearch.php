@@ -141,6 +141,10 @@ class LaundrySearch extends Component
             })
             ->when($this->status === '24jam', fn (Builder $query) => $query->whereRaw('MOD(id, 4) = 0'));
 
+        if ($this->status === 'buka') {
+            $baseQuery->where('is_open', true);
+        }
+
         $mapTenants = Tenant::query()
             ->where('status', 'Aktif')
             ->withMin(['services as min_price' => $activeServiceScope], 'price')

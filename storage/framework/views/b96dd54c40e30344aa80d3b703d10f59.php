@@ -29,6 +29,23 @@
         </div>
     </section>
 
+    <section class="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border <?php echo e($tenant->is_open ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'); ?> px-4 py-4 shadow-sm sm:px-5">
+        <div class="flex items-center gap-3">
+            <span class="h-3 w-3 rounded-full <?php echo e($tenant->is_open ? 'bg-emerald-500' : 'bg-rose-500'); ?>"></span>
+            <div>
+                <h2 class="text-sm font-extrabold <?php echo e($tenant->is_open ? 'text-emerald-900' : 'text-rose-900'); ?>">Outlet <?php echo e($tenant->is_open ? 'Sedang Buka' : 'Sedang Tutup'); ?></h2>
+                <p class="mt-0.5 text-[10px] <?php echo e($tenant->is_open ? 'text-emerald-700' : 'text-rose-700'); ?>">Status ini tampil di halaman pencarian dan peta pelanggan.</p>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($outletStatusFeedback !== ''): ?>
+                    <p role="status" class="mt-1 text-[10px] font-bold text-slate-700"><?php echo e($outletStatusFeedback); ?></p>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
+        </div>
+        <button type="button" wire:click="toggleOutletStatus" wire:loading.attr="disabled" wire:target="toggleOutletStatus" class="rounded-xl px-4 py-2.5 text-[10px] font-extrabold text-white shadow-sm transition disabled:opacity-60 <?php echo e($tenant->is_open ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'); ?>">
+            <?php echo e($tenant->is_open ? 'Tutup Outlet' : 'Buka Outlet'); ?>
+
+        </button>
+    </section>
+
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($feedback !== '' && ! $showOrderModal): ?>
         <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[10px] font-semibold text-amber-800"><?php echo e($feedback); ?></div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -144,7 +161,6 @@
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = [
                     'semua' => ['Semua', $allOrdersCount],
                     'konfirmasi' => ['Perlu Konfirmasi', $confirmationOrdersCount],
-                    'dicuci' => ['Sedang Dicuci', $washingOrdersCount],
                 ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => [$label, $count]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <button type="button" wire:click="setOrderFilter('<?php echo e($key); ?>')" class="rounded-md px-3 py-1.5 text-[9px] font-extrabold transition <?php echo e($orderFilter === $key ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-blue-700'); ?>"><?php echo e($label); ?> (<?php echo e($count); ?>)</button>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
