@@ -10,6 +10,7 @@ use App\Livewire\TenantDashboard;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Tenant;
+use App\Models\TenantPaymentAccount;
 use App\Models\TenantPayout;
 use App\Models\User;
 use App\Services\MidtransService;
@@ -29,6 +30,7 @@ class MidtransPaymentTest extends TestCase
 
         Schema::dropIfExists('complaints');
         Schema::dropIfExists('tenant_payouts');
+        Schema::dropIfExists('tenant_payment_accounts');
         Schema::dropIfExists('order_status_histories');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('orders');
@@ -59,6 +61,21 @@ class MidtransPaymentTest extends TestCase
             $table->string('phone')->nullable();
             $table->text('description')->nullable();
             $table->string('status')->default('Aktif');
+            $table->timestamps();
+        });
+
+        Schema::create('tenant_payment_accounts', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('tenant_id')->unique();
+            $table->string('business_name', 100);
+            $table->string('account_owner_name', 100);
+            $table->string('bank_name', 50);
+            $table->string('account_number', 40);
+            $table->string('status', 30)->default('Menunggu Verifikasi');
+            $table->string('provider_account_id', 100)->nullable();
+            $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('verified_at')->nullable();
+            $table->text('verification_note')->nullable();
             $table->timestamps();
         });
 
@@ -156,6 +173,7 @@ class MidtransPaymentTest extends TestCase
     {
         Schema::dropIfExists('complaints');
         Schema::dropIfExists('tenant_payouts');
+        Schema::dropIfExists('tenant_payment_accounts');
         Schema::dropIfExists('order_status_histories');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('orders');
@@ -1002,6 +1020,18 @@ class MidtransPaymentTest extends TestCase
             'status' => 'Menunggu Penyaluran',
         ]);
 
+        TenantPaymentAccount::create([
+            'tenant_id' => $tenant->id,
+            'business_name' => $tenant->name,
+            'account_owner_name' => $tenant->owner,
+            'bank_name' => 'BCA',
+            'account_number' => '1234567890',
+            'status' => TenantPaymentAccount::STATUS_VERIFIED,
+            'provider_account_id' => 'merchant-abc',
+            'submitted_at' => now()->subDay(),
+            'verified_at' => now(),
+        ]);
+
         $this->actingAs($admin);
 
         Livewire::test(TenantPayouts::class)
@@ -1015,6 +1045,67 @@ class MidtransPaymentTest extends TestCase
         $this->assertSame('TRF-20261213-001', $payout->transfer_reference);
         $this->assertNotNull($payout->paid_at);
         $this->assertSame($admin->id, $payout->processed_by);
+    }
+
+    public function test_penyaluran_dana_ditolak_jika_rekening_tenant_belum_terverifikasi(): void
+    {
+        [$tenant, $customer] = $this->makeTenantAndCustomer();
+
+        $admin = User::create([
+            'name' => 'Super Admin Payout',
+            'email' => 'admin-payout-unverified@example.test',
+            'password' => 'password',
+            'role' => 'admin',
+            'status' => 'Aktif',
+        ]);
+
+        $order = Order::create([
+            'tenant_id' => $tenant->id,
+            'customer_id' => $customer->id,
+            'service_id' => DB::table('services')->value('id'),
+            'order_code' => 'TRX-PAYOUT-UNVERIFIED',
+            'weight' => 2,
+            'total_price' => 24000,
+            'status' => 'Selesai',
+            'payment_method' => 'QRIS',
+            'payment_status' => 'Lunas',
+            'platform_fee' => 1000,
+        ]);
+
+        $payout = TenantPayout::create([
+            'tenant_id' => $tenant->id,
+            'order_id' => $order->id,
+            'gross_amount' => 24000,
+            'platform_fee' => 1000,
+            'net_amount' => 23000,
+            'status' => 'Menunggu Penyaluran',
+        ]);
+
+        TenantPaymentAccount::create([
+            'tenant_id' => $tenant->id,
+            'business_name' => $tenant->name,
+            'account_owner_name' => $tenant->owner,
+            'bank_name' => 'BCA',
+            'account_number' => '1234567890',
+            'status' => TenantPaymentAccount::STATUS_PENDING,
+            'submitted_at' => now(),
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(TenantPayouts::class)
+            ->set('transferReferences.'.$payout->id, 'TRF-BELUM-VERIFIKASI')
+            ->call('recordTransfer', $payout->id)
+            ->assertHasErrors([
+                'transferReferences.'.$payout->id => 'Rekening tenant belum terverifikasi. Selesaikan verifikasi rekening terlebih dahulu.',
+            ]);
+
+        $payout->refresh();
+
+        $this->assertSame('Menunggu Penyaluran', $payout->status);
+        $this->assertNull($payout->transfer_reference);
+        $this->assertNull($payout->paid_at);
+        $this->assertNull($payout->processed_by);
     }
 
     public function test_pesanan_yang_sudah_dibayar_tidak_bisa_dihapus(): void
@@ -1231,6 +1322,7 @@ class MidtransPaymentTest extends TestCase
     {
         $tenant = Tenant::create([
             'name' => 'Laundry Midtrans',
+            'owner' => 'Siti Aminah',
             'address' => 'Jl. Uji No. 1',
             'phone' => '08123456789',
             'status' => 'Aktif',

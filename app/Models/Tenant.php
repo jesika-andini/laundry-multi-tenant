@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -229,6 +230,11 @@ class Tenant extends Model
     public function adminRegistrations(): HasMany
     {
         return $this->hasMany(TenantAdminRegistration::class);
+    }
+
+    public function paymentAccount(): HasOne
+    {
+        return $this->hasOne(TenantPaymentAccount::class);
     }
 
     public function services(): HasMany

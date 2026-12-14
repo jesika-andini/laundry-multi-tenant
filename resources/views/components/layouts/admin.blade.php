@@ -7,6 +7,11 @@
             ->count()
         : 0;
     $pendingTenants = \App\Models\Tenant::query()->where('status', 'Pending')->count();
+    $pendingPaymentAccounts = \Illuminate\Support\Facades\Schema::hasTable('tenant_payment_accounts')
+        ? \App\Models\TenantPaymentAccount::query()
+            ->where('status', \App\Models\TenantPaymentAccount::STATUS_PENDING)
+            ->count()
+        : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -76,6 +81,13 @@
                     <a href="{{ route('admin.payouts.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[11px] font-bold transition {{ request()->routeIs('admin.payouts.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-teal-700' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7h18M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M16 14h2"/></svg>
                         Penyaluran Dana
+                    </a>
+                    <a href="{{ route('admin.payment-accounts.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[11px] font-bold transition {{ request()->routeIs('admin.payment-accounts.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-teal-700' }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.6 7.5 9 4.3-1.4 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                        Verifikasi Rekening
+                        @if ($pendingPaymentAccounts > 0)
+                            <span class="ml-auto rounded-full bg-amber-100 px-1.5 py-0.5 text-[8px] font-extrabold text-amber-700">{{ $pendingPaymentAccounts }}</span>
+                        @endif
                     </a>
                     <a href="{{ route('admin.complaints.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-[11px] font-bold transition {{ request()->routeIs('admin.complaints.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-teal-700' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a3 3 0 0 1 3-3h11a4 4 0 0 1 4 4v8Z"/><path d="M8 9h8M8 13h5"/></svg>

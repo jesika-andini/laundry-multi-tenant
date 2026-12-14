@@ -31,11 +31,18 @@ class TenantPayouts extends Component
 
         $reference = trim((string) $this->transferReferences[$payoutId]);
 
-        DB::transaction(function () use ($payoutId, $reference): void {
-            $payout = TenantPayout::query()->lockForUpdate()->findOrFail($payoutId);
+        $result = DB::transaction(function () use ($payoutId, $reference): string {
+            $payout = TenantPayout::query()
+                ->with('tenant.paymentAccount')
+                ->lockForUpdate()
+                ->findOrFail($payoutId);
 
             if ($payout->status !== 'Menunggu Penyaluran') {
-                return;
+                return 'not_pending';
+            }
+
+            if (! $payout->tenant?->paymentAccount?->isVerified()) {
+                return 'unverified';
             }
 
             $payout->update([
@@ -44,7 +51,21 @@ class TenantPayouts extends Component
                 'paid_at' => now(),
                 'processed_by' => auth()->id(),
             ]);
+
+            return 'recorded';
         });
+
+        if ($result === 'unverified') {
+            $this->addError($referenceField, 'Rekening tenant belum terverifikasi. Selesaikan verifikasi rekening terlebih dahulu.');
+
+            return;
+        }
+
+        if ($result === 'not_pending') {
+            $this->feedback = 'Penyaluran ini sudah pernah dicatat.';
+
+            return;
+        }
 
         $this->feedback = 'Penyaluran dicatat. Pastikan transfer bank sudah dilakukan sesuai referensi.';
         unset($this->transferReferences[$payoutId]);
@@ -58,7 +79,7 @@ class TenantPayouts extends Component
             'pendingAmount' => (float) (clone $base)->where('status', 'Menunggu Penyaluran')->sum('net_amount'),
             'pendingCount' => (clone $base)->where('status', 'Menunggu Penyaluran')->count(),
             'paidAmount' => (float) (clone $base)->where('status', 'Tersalurkan')->sum('net_amount'),
-            'payouts' => (clone $base)->with(['tenant', 'order', 'processor'])
+            'payouts' => (clone $base)->with(['tenant.paymentAccount', 'order', 'processor'])
                 ->latest('id')->paginate(15),
         ]);
     }

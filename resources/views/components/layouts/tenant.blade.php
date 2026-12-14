@@ -77,6 +77,10 @@
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
                         Laporan Omzet
                     </a>
+                    <a href="{{ route('tenant.payment.edit') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-bold transition {{ request()->routeIs('tenant.payment.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M7 15h4"/></svg>
+                        Pengaturan Pembayaran
+                    </a>
                     <a href="{{ route('tenant.complaints.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-xs font-bold transition {{ request()->routeIs('tenant.complaints.*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a3 3 0 0 1 3-3h11a4 4 0 0 1 4 4v8Z"/><path d="M8 9h8M8 13h5"/></svg>
                         Pengaduan Komplain
