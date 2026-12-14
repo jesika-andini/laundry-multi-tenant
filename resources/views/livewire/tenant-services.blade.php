@@ -12,20 +12,19 @@
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700">{{ $feedback }}</div>
     @endif
 
-    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        @foreach ([
-            ['Total Layanan', $totalServices, 'bg-slate-50 text-slate-700', 'border-slate-200'],
-            ['Aktif', $activeServices, 'bg-emerald-50 text-emerald-700', 'border-emerald-100'],
-            ['Nonaktif', $inactiveServices, 'bg-rose-50 text-rose-700', 'border-rose-100'],
-            ['Rata-rata Harga', 'Rp'.number_format($averagePrice, 0, ',', '.'), 'bg-blue-50 text-blue-700', 'border-blue-100'],
-        ] as [$label, $value, $classes, $border])
-            <div class="rounded-2xl border {{ $border }} {{ $classes }} p-4 shadow-sm">
-                <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] opacity-70">{{ $label }}</p>
-                <p class="mt-2 text-2xl font-extrabold tracking-tight">{{ $value }}</p>
-            </div>
-        @endforeach
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-3">
+    @foreach ([
+        ['Total Layanan', $totalServices, 'bg-slate-50 text-slate-700', 'border-slate-200'],
+        ['Aktif', $activeServices, 'bg-emerald-50 text-emerald-700', 'border-emerald-100'],
+        ['Nonaktif', $inactiveServices, 'bg-rose-50 text-rose-700', 'border-rose-100'],
+    ] as [$label, $value, $classes, $border])
+        <div class="rounded-2xl border {{ $border }} {{ $classes }} p-4 shadow-sm">
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.08em] opacity-70">{{ $label }}</p>
+            <p class="mt-2 text-2xl font-extrabold tracking-tight">{{ $value }}</p>
+        </div>
+    @endforeach
     </section>
-
+    
     <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
             <div>
