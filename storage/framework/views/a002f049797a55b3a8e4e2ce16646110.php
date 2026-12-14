@@ -269,35 +269,6 @@
             </div>
         </section>
 
-        <div class="relative z-20 mx-auto -mt-16 max-w-5xl px-5">
-            <?php
-$__split = function ($name, $params = []) {
-    return [$name, $params];
-};
-[$__name, $__params] = $__split('home-search', ['service-names' => $serviceNames]);
-
-$__keyOuter = $__key ?? null;
-
-$__key = null;
-$__componentSlots = [];
-
-$__key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-2441314065-0', $__key);
-
-$__html = app('livewire')->mount($__name, $__params, $__key, $__componentSlots);
-
-echo $__html;
-
-unset($__html);
-unset($__key);
-$__key = $__keyOuter;
-unset($__keyOuter);
-unset($__name);
-unset($__params);
-unset($__componentSlots);
-unset($__split);
-?>
-        </div>
-
         <section class="mx-auto max-w-7xl px-5 pt-24">
             <div class="flex flex-wrap items-end justify-between gap-5">
                 <div>

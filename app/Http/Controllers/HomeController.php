@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\Service;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,16 +55,6 @@ class HomeController extends Controller
             $tenants = collect();
         }
 
-        $serviceNames = $hasServicesTable
-            ? Service::query()
-                ->withoutGlobalScope('tenant')
-                ->where('status', 'Aktif')
-                ->orderBy('name')
-                ->pluck('name')
-                ->unique()
-                ->values()
-            : collect();
-
         $activeOrderCount = auth()->check() && Schema::hasTable('orders')
             ? Order::query()
                 ->withoutGlobalScope('tenant')
@@ -81,7 +70,6 @@ class HomeController extends Controller
         return view('laundry.home', [
             'tenants' => $tenants,
             'featuredTenant' => $tenants->first(),
-            'serviceNames' => $serviceNames,
             'activeOrderCount' => $activeOrderCount,
             'totalTenants' => $tenants->count(),
             'totalServices' => (int) $tenants->sum('active_services_count'),

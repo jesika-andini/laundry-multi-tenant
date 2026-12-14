@@ -265,10 +265,6 @@
             </div>
         </section>
 
-        <div class="relative z-20 mx-auto -mt-16 max-w-5xl px-5">
-            <livewire:home-search :service-names="$serviceNames" />
-        </div>
-
         <section class="mx-auto max-w-7xl px-5 pt-24">
             <div class="flex flex-wrap items-end justify-between gap-5">
                 <div>
