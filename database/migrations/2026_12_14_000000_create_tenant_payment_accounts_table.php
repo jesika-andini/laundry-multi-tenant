@@ -8,9 +8,13 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('tenant_payment_accounts')) {
+            return;
+        }
+
         Schema::create('tenant_payment_accounts', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->unique()->constrained()->cascadeOnDelete();
+            $table->foreignId('tenant_id')->unique()->constrained('tenants')->cascadeOnDelete();
             $table->string('business_name', 100);
             $table->string('account_owner_name', 100);
             $table->string('bank_name', 50);

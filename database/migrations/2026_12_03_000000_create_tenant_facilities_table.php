@@ -14,7 +14,7 @@ return new class extends Migration
 
         Schema::create('tenant_facilities', function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('tenant_id')->index();
+            $table->foreignId('tenant_id')->constrained('tenants')->cascadeOnDelete();
             $table->string('title', 100);
             $table->text('caption')->nullable();
             $table->string('image_path');

@@ -9,15 +9,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('tenant_admin_registrations', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('tenant_id')->index();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('phone')->nullable();
-            $table->string('password');
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('tenant_admin_registrations')) {
+            Schema::create('tenant_admin_registrations', function (Blueprint $table): void {
+                $table->id();
+                $table->foreignId('tenant_id')->constrained('tenants')->cascadeOnDelete();
+                $table->string('name');
+                $table->string('email')->unique();
+                $table->string('phone')->nullable();
+                $table->string('password');
+                $table->timestamps();
+            });
+        }
+
+        if (! Schema::hasTable('users') || ! Schema::hasColumn('users', 'tenant_id')) {
+            return;
+        }
 
         $pendingUsers = DB::table('users')
             ->join('tenants', 'users.tenant_id', '=', 'tenants.id')

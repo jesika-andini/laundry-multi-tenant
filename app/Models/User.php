@@ -48,7 +48,7 @@ class User extends Authenticatable
     /**
      * Casting atribut.
      */
-    protected function casts(): array
+    protected function casts(): array      //laravel melakukan hashing ketika password disimpan melalui model
     {
         return [
             'email_verified_at' => 'datetime',

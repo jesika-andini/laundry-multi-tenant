@@ -41,7 +41,7 @@ class CustomerProfile extends Component
 
     public ?string $existingPhotoPath = null;
 
-    public function mount(): void
+    public function mount(): void   //Mengambil dan mengisi data awal pelanggan
     {
         $user = $this->user();
 
@@ -55,7 +55,7 @@ class CustomerProfile extends Component
     {
         $user = $this->user();
 
-        $this->validate([
+        $this->validate([   //validasi foto
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ], [
             'photo.required' => 'Pilih foto profil terlebih dahulu.',
@@ -70,7 +70,7 @@ class CustomerProfile extends Component
         try {
             $user->update(['profile_photo_path' => $newPhotoPath]);
         } catch (\Throwable $e) {
-            Storage::disk('public')->delete($newPhotoPath);
+            Storage::disk('public')->delete($newPhotoPath);    //lokasi penyimpanan new photo
 
             throw $e;
         }
@@ -92,7 +92,7 @@ class CustomerProfile extends Component
         $oldPhotoPath = $user->profile_photo_path;
 
         if ($oldPhotoPath) {
-            $user->update(['profile_photo_path' => null]);
+            $user->update(['profile_photo_path' => null]);  //menghapus foto profile
             Storage::disk('public')->delete($oldPhotoPath);
         }
 
@@ -134,27 +134,27 @@ class CustomerProfile extends Component
 
     public function updatePassword(): void
     {
-        $user = $this->user();
+        $user = $this->user();      //menyimpan data user ketika login
 
-        if (! Hash::check($this->current_password, $user->password)) {
+        if (! Hash::check($this->current_password, $user->password)) {    //memasukkan passsword lama
             $this->addError('current_password', 'Password saat ini tidak sesuai.');
 
             return;
         }
 
-        $data = $this->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        $data = $this->validate([       //validasi password
+            'password' => ['required', 'string', 'min:8', 'confirmed'], //konfirmasi password harus sama dgn yg baru
         ], [
             'password.required' => 'Password baru wajib diisi.',
             'password.min' => 'Password baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
 
-        $user->update(['password' => $data['password']]);
+        $user->update(['password' => $data['password']]);  //password telah disimpan
 
-        $this->reset(['current_password', 'password', 'password_confirmation']);
+        $this->reset(['current_password', 'password', 'password_confirmation']);    //mengosongkan formulir
         $this->resetValidation();
-        $this->passwordFeedback = 'Password berhasil diubah.';
+        $this->passwordFeedback = 'Password berhasil diubah.';  //menampilkan pesan berhasil
         $this->profileFeedback = '';
     }
 
@@ -166,7 +166,7 @@ class CustomerProfile extends Component
             ->withoutGlobalScope('tenant')
             ->where('customer_id', $user->id);
 
-        return view('livewire.customer-profile', [
+        return view('livewire.customer-profile', [  //menampilkan halaman melalui livewire
             'user' => $user,
             'totalOrders' => (clone $orders)->count(),
             'activeOrders' => (clone $orders)->whereNotIn('status', ['Selesai'])->count(),
@@ -181,10 +181,10 @@ class CustomerProfile extends Component
 
     private function user(): User
     {
-        $user = Auth::user();
+        $user = Auth::user();   //mengambil data akun pengguna yang sedang login berdasarkan sesi autentikasinya
 
         abort_unless($user instanceof User, 403);
 
-        return $user;
+        return $user;   //data dikembalikan agar bisa digunakan method lain
     }
 }

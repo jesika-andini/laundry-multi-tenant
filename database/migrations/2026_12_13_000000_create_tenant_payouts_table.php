@@ -8,10 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('tenant_payouts')) {
+            return;
+        }
+
         Schema::create('tenant_payouts', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->restrictOnDelete();
-            $table->foreignId('order_id')->unique()->constrained()->restrictOnDelete();
+            $table->foreignId('tenant_id')->constrained('tenants')->restrictOnDelete();
+            $table->foreignId('order_id')->unique()->constrained('orders')->restrictOnDelete();
             $table->decimal('gross_amount', 12, 2);
             $table->decimal('platform_fee', 12, 2);
             $table->decimal('net_amount', 12, 2);

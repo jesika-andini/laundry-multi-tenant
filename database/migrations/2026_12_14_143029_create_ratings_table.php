@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,25 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('ratings', function (Blueprint $table) {
+        if (Schema::hasTable('ratings')) {
+            return;
+        }
+
+        Schema::create('ratings', function (Blueprint $table): void {
             $table->id();
-
-            $table->foreignId('order_id')
-                ->unique()
-                ->constrained('orders')
-                ->cascadeOnDelete();
-
-            $table->foreignId('tenant_id')
-                ->constrained('tenants')
-                ->cascadeOnDelete();
-
-            $table->foreignId('customer_id')
-                ->constrained('users')
-                ->cascadeOnDelete();
-
+            $table->foreignId('order_id')->unique()->constrained('orders')->cascadeOnDelete();
+            $table->foreignId('tenant_id')->constrained('tenants')->cascadeOnDelete();
+            $table->foreignId('customer_id')->constrained('users')->cascadeOnDelete();
             $table->unsignedTinyInteger('rating');
             $table->text('review')->nullable();
-
             $table->timestamps();
         });
     }
